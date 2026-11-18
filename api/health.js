@@ -1,9 +1,7 @@
 import { getSupabase, supabaseQuery } from './_lib/supabase.js'
-import { authorizeGet } from './_lib/access.js'
 
+// Intentionally open (no secret required): low-risk, just pings the DB.
 export default async function handler(req, res) {
-  if (!authorizeGet(req, res, 'HEALTHCHECK_SECRET')) return
-
   let ok = false
   try {
     const supabase = getSupabase()

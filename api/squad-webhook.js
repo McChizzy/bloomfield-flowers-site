@@ -428,19 +428,21 @@ export default async function handler(req, res) {
       let orderRow = null
 
       const supabase = getSupabase()
+      let skipNotification = false
       if (supabase && ref) {
-        // Idempotency: if this order was already marked success by an earlier
-        // delivery of this same event, skip the discount increment and emails
-        // below rather than repeating them.
+        // Idempotency: the return page (checkout/verify.js) can also mark an
+        // order 'success' before this webhook arrives, so status alone isn't
+        // proof the emails/discount-increment below already ran. notified_at
+        // is only ever set here, after those side effects, so it's the real
+        // "already handled" signal.
         const { data: existing, error: existingError } = await supabaseQuery(() =>
-          supabase.from('orders').select('status').eq('transaction_ref', ref).maybeSingle()
+          supabase.from('orders').select('notified_at').eq('transaction_ref', ref).maybeSingle()
         )
         if (existingError) console.error('Supabase lookup failed:', existingError.message)
-        const alreadyProcessed = existing?.status === 'success'
+        skipNotification = Boolean(existing?.notified_at)
 
-        if (alreadyProcessed) {
-          console.log('Squad webhook: order already processed, skipping duplicate side effects', { ref })
-          return json(res, 200, { received: true, duplicate: true })
+        if (skipNotification) {
+          console.log('Squad webhook: order already notified, skipping duplicate side effects', { ref })
         }
 
         const { data, error } = await supabaseQuery(() =>
@@ -453,7 +455,7 @@ export default async function handler(req, res) {
         else {
           orderRow = data
           // Increment discount code uses counter when payment is confirmed
-          if (data?.discount_code) {
+          if (!skipNotification && data?.discount_code) {
             await supabaseQuery(() =>
               supabase.rpc('increment_discount_uses', { p_code: data.discount_code })
             ).catch((err) => console.error('Failed to increment discount uses:', err?.message))
@@ -463,34 +465,43 @@ export default async function handler(req, res) {
         console.warn('Supabase not configured — order details will rely on Squad verify endpoint only.')
       }
 
-      // Squad webhook body doesn't include full metadata; call verify to get it
-      let verifyData = null
-      if (ref) {
-        try {
-          const verify = await squadRequest(secretKey, `/transaction/verify/${encodeURIComponent(ref)}`, { method: 'GET' })
-          if (verify.ok) {
-            verifyData = verify.data?.data || null
-            console.log('Squad verify data: present =', Boolean(verifyData), 'status =', verifyData?.transaction_status || null)
-          } else {
-            console.warn('Squad verify returned non-OK status:', verify.status)
+      if (!skipNotification) {
+        // Squad webhook body doesn't include full metadata; call verify to get it
+        let verifyData = null
+        if (ref) {
+          try {
+            const verify = await squadRequest(secretKey, `/transaction/verify/${encodeURIComponent(ref)}`, { method: 'GET' })
+            if (verify.ok) {
+              verifyData = verify.data?.data || null
+              console.log('Squad verify data: present =', Boolean(verifyData), 'status =', verifyData?.transaction_status || null)
+            } else {
+              console.warn('Squad verify returned non-OK status:', verify.status)
+            }
+          } catch (err) {
+            console.error('Squad verify call failed in webhook:', err.message)
           }
-        } catch (err) {
-          console.error('Squad verify call failed in webhook:', err.message)
         }
-      }
 
-      const details = extractOrderDetails(event, orderRow, verifyData)
+        const details = extractOrderDetails(event, orderRow, verifyData)
 
-      try {
-        await sendOrderEmail(details)
-      } catch (err) {
-        console.error('Order email failed:', err.message)
-      }
+        try {
+          await sendOrderEmail(details)
+        } catch (err) {
+          console.error('Order email failed:', err.message)
+        }
 
-      try {
-        await sendCustomerOrderEmail(details)
-      } catch (err) {
-        console.error('Customer order email failed:', err.message)
+        try {
+          await sendCustomerOrderEmail(details)
+        } catch (err) {
+          console.error('Customer order email failed:', err.message)
+        }
+
+        if (supabase && ref) {
+          const { error: notifiedError } = await supabaseQuery(() =>
+            supabase.from('orders').update({ notified_at: new Date().toISOString() }).eq('transaction_ref', ref)
+          )
+          if (notifiedError) console.error('Failed to record notified_at:', notifiedError.message)
+        }
       }
     }
 

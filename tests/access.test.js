@@ -41,7 +41,6 @@ mock.module('../api/_lib/supabase.js', {
   },
 })
 
-const { default: health } = await import('../api/health.js')
 const { default: keepAlive } = await import('../api/keep-alive.js')
 
 beforeEach(() => {
@@ -80,7 +79,6 @@ function assertNoDatabase() {
 }
 
 for (const [name, handler, secretName, otherSecret] of [
-  ['health', health, 'HEALTHCHECK_SECRET', 'CRON_SECRET'],
   ['keep-alive', keepAlive, 'CRON_SECRET', 'HEALTHCHECK_SECRET'],
 ]) {
   describe(name, () => {

@@ -1,24 +1,10 @@
 import './style.css'
 import { products, parsePriceValue, priceBounds, productPriceValue, isProductAvailable } from './catalog.js'
 import { deliveryAreaSuggestions, isPhSameDayDelivery, lookupDeliveryFee } from './delivery-zones.js'
-import { inject as injectVercelAnalytics, pageview as vercelPageview } from '@vercel/analytics'
-
-// Vercel Web Analytics. Page views are sent from renderApp (one per route change, query strings
-// stripped) so re-renders and old #/ links never double-count.
-injectVercelAnalytics({ disableAutoTrack: true })
-let lastAnalyticsPath = null
-
-// Google Analytics 4 and Microsoft Clarity are loaded in index.html; this file only sends their events.
-
 function trackPageView(route) {
   const clean = String(route || 'home').split('?')[0].replace(/\/+$/, '') || 'home'
   const path = clean === 'home' ? '/' : `/${clean}`
-  if (path === lastAnalyticsPath) return
-  lastAnalyticsPath = path
-  vercelPageview({ path, route: clean.startsWith('product/') ? '/product/[id]' : path })
-  if (typeof window.gtag === 'function') {
-    window.gtag('event', 'page_view', { page_path: path, page_location: location.origin + path, page_title: document.title })
-  }
+  window.BloomfieldConsent?.pageview({ path, title: document.title })
 }
 
 const SITE_URL = 'https://bloomfieldflowers.ng'
@@ -207,9 +193,9 @@ function syncPhSameDayNotice(form) {
     status.className = 'form-status'
     delete status.dataset.reason
   }
-  if (blocked && !phSameDayTracked && typeof window.gtag === 'function') {
+  if (blocked && !phSameDayTracked && window.BloomfieldConsent?.allows('analytics')) {
     phSameDayTracked = true
-    window.gtag('event', 'ph_same_day_attempt')
+    window.BloomfieldConsent.event('ph_same_day_attempt')
   }
   return blocked
 }
@@ -646,9 +632,9 @@ function showProductQuickView(productId) {
 const GA4_EVENT_NAMES = { AddToCart: 'add_to_cart', InitiateCheckout: 'begin_checkout', Purchase: 'purchase', ViewContent: 'view_item' }
 
 function trackPixelEvent(event, params) {
-  if (typeof window.fbq === 'function') window.fbq('track', event, params)
-  if (typeof window.gtag === 'function' && GA4_EVENT_NAMES[event]) {
-    window.gtag('event', GA4_EVENT_NAMES[event], {
+  window.BloomfieldConsent?.marketingEvent(event, params)
+  if (GA4_EVENT_NAMES[event]) {
+    window.BloomfieldConsent?.event(GA4_EVENT_NAMES[event], {
       currency: params?.currency || 'NGN',
       value: params?.value,
       items: (params?.content_ids || []).map((id) => ({ item_id: id })),
@@ -1906,7 +1892,7 @@ function termsPage() {
       <p>All content on the Bloomfield Flowers website — including images, text, designs, and branding — is the intellectual property of Bloomfield Flowers. You may not reproduce, distribute, or use our content without prior written permission.</p>
 
       <h2>12. Data &amp; Privacy</h2>
-      <p>We collect and use personal data (name, email, phone, delivery address) solely for the purpose of fulfilling your order and communicating with you about it. We comply with the Nigeria Data Protection Regulation (NDPR). Please see our <a href="/privacy">Privacy Policy</a> for full details.</p>
+      <p>We use the personal data you submit to fulfil your order and communicate with you. Optional analytics and advertising tools are controlled separately through Cookie settings. Please see our <a href="/privacy">Privacy Policy</a> for details about our data use and your rights.</p>
 
       <h2>13. Governing Law</h2>
       <p>These terms are governed by the laws of the Federal Republic of Nigeria. Any disputes shall be subject to the exclusive jurisdiction of Nigerian courts.</p>
@@ -1949,7 +1935,7 @@ function privacyPage() {
         <li>Respond to enquiries</li>
         <li>Comply with legal obligations</li>
       </ul>
-      <p>We do not sell, rent, or share your data with third parties for marketing purposes.</p>
+      <p>We do not sell or rent your personal data. If you allow analytics or marketing cookies, usage and advertising data is shared with the corresponding providers described below. Optional tracking is not required to shop or place an order.</p>
 
       <h2>3. Data Storage</h2>
       <p>Order data is stored securely in our database. Payment processing is handled by Squad, a PCI-compliant payment platform — we do not store card details. We retain order records for a period necessary to fulfil our legal and operational obligations.</p>
@@ -1965,10 +1951,13 @@ function privacyPage() {
       <p>To exercise any of these rights, contact us via the details below.</p>
 
       <h2>5. Cookies</h2>
-      <p>Our website uses browser localStorage to remember your cart and checkout form state. We do not use third-party tracking cookies or advertising cookies. Google Fonts are loaded via Google's CDN, which may involve minimal data processing by Google in accordance with their privacy policy.</p>
+      <p>Essential browser storage keeps your basket, checkout details and cookie choices working. You can shop and pay without accepting optional cookies. We remember your cookie choice for up to 180 days where browser storage is available.</p>
+      <p>With your permission, Google Analytics, Microsoft Clarity and Vercel Analytics help us understand site use. Separately, optional Meta Pixel marketing cookies help us measure advertising and understand visits from our ads. These tools do not load until you allow their category.</p>
+      <p>Choose Accept all, Reject optional or Choose cookies in the banner. Use the Cookie settings button at any time to change or withdraw consent. Turning optional tracking off refreshes the page to stop loaded tools and removes accessible first-party analytics or marketing cookies without clearing your basket. Third-party cookies are also managed through your browser settings. If a choice cannot be saved, optional tracking stays off.</p>
+      <p>Google Fonts are loaded via Google's CDN, which may involve data processing by Google. Payment processing and the information you submit for an order are separate from optional tracking.</p>
 
       <h2>6. Third-Party Services</h2>
-      <p>We use third-party services for payment processing, website hosting, and secure data storage. Each of these services has its own privacy policy and processes only the data necessary to perform its function. We do not grant these services access to your data for any purpose other than fulfilling your order.</p>
+      <p>We use third-party services for payment processing, website hosting and secure data storage. If you allow optional tracking, the providers listed above also receive usage or advertising data under their own privacy policies. Declining optional tracking does not prevent you from placing an order.</p>
 
       <h2>7. Contact</h2>
       <p>For any privacy-related enquiries:</p>
@@ -1977,7 +1966,7 @@ function privacyPage() {
         <li>WhatsApp: <a href="${whatsappUrl}" target="_blank" rel="noreferrer">${phoneNumber}</a></li>
       </ul>
 
-      <p class="legal-updated">Last updated: June 2025</p>
+      <p class="legal-updated">Cookie and tracking information updated: 18 November 2026</p>
     </main>
   `, 'privacy')
 }

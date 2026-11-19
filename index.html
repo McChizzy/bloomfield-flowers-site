@@ -59,24 +59,16 @@
       "url": "https://bloomfieldflowers.ng"
     }
     </script>
-    <!-- Google Analytics 4 + Microsoft Clarity. Loaded here (not from main.js) so they still report
-         if the app bundle fails to start. Page views are sent per route by main.js. -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-DVYDV8VK98"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-DVYDV8VK98', { send_page_view: false, currency: 'NGN' });
-      (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "z0djfw94yh");
-    </script>
+    <link rel="stylesheet" href="/consent.css">
+    <script src="/consent.js"></script>
     <!-- Safety net: if the app hasn't drawn anything (script error, unsupported in-app browser, very slow
          network), show a usable fallback instead of a blank page, and report why to GA4 + Clarity. -->
     <script>
       (function () {
         var shown = false, firstError = '';
         function report(reason) {
-          try { gtag('event', 'exception', { description: ('app_failed: ' + reason).slice(0, 150), fatal: true }); } catch (e) {}
-          try { clarity('event', 'app_failed'); clarity('set', 'app_failed_reason', String(reason).slice(0, 100)); } catch (e) {}
+          try { window.BloomfieldConsent?.event('exception', { description: 'app_failed', fatal: true }); } catch (e) {}
+          try { if (window.BloomfieldConsent?.allows('analytics')) clarity('event', 'app_failed'); } catch (e) {}
         }
         function fallback(reason) {
           var app = document.getElementById('app');
@@ -103,25 +95,8 @@
       })();
     </script>
     <script type="module" src="/src/main.js"></script>
-    <!-- Meta Pixel Code -->
-    <script>
-    !function(f,b,e,v,n,t,s)
-    {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-    n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-    if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-    n.queue=[];t=b.createElement(e);t.async=!0;
-    t.src=v;s=b.getElementsByTagName(e)[0];
-    s.parentNode.insertBefore(t,s)}(window, document,'script',
-    'https://connect.facebook.net/en_US/fbevents.js');
-    fbq('init', '1355020789892085');
-    fbq('track', 'PageView');
-    </script>
-    <!-- End Meta Pixel Code -->
   </head>
   <body>
-    <noscript><img height="1" width="1" style="display:none"
-    src="https://www.facebook.com/tr?id=1355020789892085&ev=PageView&noscript=1"
-    alt="" /></noscript>
     <noscript><div style="max-width:440px;margin:12vh auto;padding:24px;text-align:center;font-family:Georgia,serif;color:#3d2f35"><h1>Bloomfield Flowers</h1><p>Please turn on JavaScript to shop, or order on <a href="https://wa.me/2347011203325">WhatsApp</a> or <a href="https://www.instagram.com/bloomfieldflowers_/">Instagram</a>.</p></div></noscript>
     <div id="app"></div>
   </body>

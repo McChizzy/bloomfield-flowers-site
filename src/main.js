@@ -2638,7 +2638,13 @@ let lastRenderedRoute = ''
 function scrollToHashTarget(behavior) {
   const id = location.hash.slice(1)
   if (!id || id.startsWith('/')) return false
-  const target = document.getElementById(decodeURIComponent(id))
+  let decodedId
+  try {
+    decodedId = decodeURIComponent(id)
+  } catch {
+    return false
+  }
+  const target = document.getElementById(decodedId)
   if (!target) return false
   target.scrollIntoView({ block: 'start', behavior })
   return true

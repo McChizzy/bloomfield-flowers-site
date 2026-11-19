@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Credential files that must never be committed
+*.env
+!.env.example
+
 # Generated campaign exports
 ph-rollout/*.png
 ph-rollout/assets/*.jpg

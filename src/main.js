@@ -1116,7 +1116,7 @@ function shell(content, route = '') {
         </div>
         <div class="footer-legal">
           <p>&copy; ${new Date().getFullYear()} Bloomfield Flowers. All rights reserved.</p>
-          <p><a href="/terms">Terms &amp; Conditions</a> · <a href="/privacy">Privacy Policy</a></p>
+          <p><a href="/terms">Terms &amp; Conditions</a> · <a href="/privacy">Privacy Policy</a> · <button type="button" class="footer-link-button" data-cookie-settings>Cookie settings</button></p>
         </div>
       </footer>
     </div>
@@ -2792,6 +2792,9 @@ document.addEventListener('click', (event) => {
     return
   }
   navigateTo(url.pathname + url.search + (url.hash.startsWith('#/') ? '' : url.hash))
+})
+document.addEventListener('click', (event) => {
+  if (event.target.closest('[data-cookie-settings]')) window.BloomfieldConsent?.openSettings()
 })
 migrateLegacyHashRoute()
 renderApp()

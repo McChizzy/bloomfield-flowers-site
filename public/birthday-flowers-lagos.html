@@ -105,6 +105,7 @@
     /* FOOTER */
     .site-footer { background: #fff; border-top: 1px solid var(--line); padding: 32px 24px; text-align: center; font-size: .85rem; color: var(--muted); }
     .site-footer a { color: var(--primary); }
+    .site-footer button { background: none; border: none; padding: 0; margin: 0; font: inherit; color: var(--primary); text-decoration: underline; cursor: pointer; }
 
     @media (max-width: 600px) {
       .nav-links a:not(.btn) { display: none; }
@@ -308,7 +309,7 @@
 <!-- bf-seo:end -->
 
 <footer class="site-footer">
-  <p>© 2026 Bloomfield Flowers · <a href="/">bloomfieldflowers.ng</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></p>
+  <p>© 2026 Bloomfield Flowers · <a href="/">bloomfieldflowers.ng</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <button type="button" onclick="window.BloomfieldConsent && window.BloomfieldConsent.openSettings()">Cookie settings</button></p>
   <p style="margin-top: 6px;">Luxury flower delivery in Lagos, Abuja and Port Harcourt, Nigeria.</p>
 </footer>
 

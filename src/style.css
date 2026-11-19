@@ -2743,6 +2743,17 @@ p {
   text-decoration: underline;
 }
 
+.footer-link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: inherit;
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+
 /* Cart city selector */
 .cart-city-row {
   display: flex;

@@ -15,6 +15,12 @@ const instagramUrl = 'https://www.instagram.com/bloomfieldflowers_/'
 const emailAddress = 'houseofbloomfield@gmail.com'
 const phoneNumber = '+234 701 120 3325'
 const whatsappUrl = 'https://wa.me/2347011203325'
+// Instagram (@bloomfieldflowers_) is suspended while an appeal is pending. While this is false, every
+// "DM us on Instagram" link points to WhatsApp instead and the homepage Instagram feed is not loaded.
+// Set it back to true once the account is restored.
+const instagramActive = false
+const contactVia = instagramActive ? '${contactVia}' : 'WhatsApp'
+const whatsappMessageUrl = (text) => `${whatsappUrl}?text=${encodeURIComponent(text)}`
 const businessHours = 'Open 24 hours'
 const igIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none"/></svg>`
 const waIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>`
@@ -30,7 +36,7 @@ const promoTickerItems = [
   '✨ Custom bouquets tailored to your moment',
   '🛒 Order online or DM @bloomfieldflowers_',
   '🌸 Gift wrapping included on every order',
-  '📩 Questions? We respond quickly on WhatsApp & Instagram',
+  `📩 Questions? We respond quickly on ${instagramActive ? 'WhatsApp & Instagram' : 'WhatsApp'}`,
 ]
 let appliedDiscount = null
 // Business hours: Mon–Sat 9am–7pm, Sun 12pm–5pm
@@ -168,11 +174,11 @@ function phSameDayNotice(visible) {
   const message = encodeURIComponent("Hi Bloomfield, I'd like a same-day delivery in Port Harcourt today.")
   return `<div class="ph-same-day-notice" data-ph-same-day-notice role="alert"${visible ? '' : ' hidden'}>
     <p><strong>Same-day delivery in Port Harcourt is arranged directly with us.</strong></p>
-    <p>For delivery today, call or text us on ${phoneNumber}, or send us a DM on Instagram, and we'll confirm what we can get to them today. To order here, choose tomorrow or a later date.</p>
+    <p>For delivery today, call or text us on ${phoneNumber}, ${instagramActive ? 'or send us a DM on Instagram, ' : 'or message us on WhatsApp, '}and we'll confirm what we can get to them today. To order here, choose tomorrow or a later date.</p>
     <div class="ph-same-day-actions">
       <a class="btn btn-primary btn-sm" href="tel:+2347011203325">Call us</a>
       <a class="btn btn-secondary btn-sm" href="${whatsappUrl}?text=${message}" target="_blank" rel="noreferrer">Text on WhatsApp</a>
-      <a class="btn btn-secondary btn-sm" href="${instagramUrl}?hl=en" target="_blank" rel="noreferrer">DM on Instagram</a>
+      ${instagramActive ? `<a class="btn btn-secondary btn-sm" href="${instagramUrl}?hl=en" target="_blank" rel="noreferrer">DM on Instagram</a>` : ''}
     </div>
   </div>`
 }
@@ -1113,7 +1119,7 @@ function shell(content, route = '') {
           <div>
             <h4>Order & contact</h4>
             <div class="social-btn-group">
-              <a class="social-btn" href="${instagramUrl}" target="_blank" rel="noreferrer">${igIcon} @${instagramHandle}</a>
+              ${instagramActive ? `<a class="social-btn" href="${instagramUrl}" target="_blank" rel="noreferrer">${igIcon} @${instagramHandle}</a>` : ''}
               <a class="social-btn" href="${whatsappUrl}" target="_blank" rel="noreferrer">${waIcon} WhatsApp us</a>
               <a class="social-btn" href="mailto:${emailAddress}">${emailIcon} ${emailAddress}</a>
             </div>
@@ -1244,7 +1250,7 @@ function homePage() {
         </div>
       </section>
 
-      <section class="section container ig-feed-section" id="ig-feed-section">
+      ${instagramActive ? `<section class="section container ig-feed-section" id="ig-feed-section">
         <div class="section-heading section-heading-centered">
           <p class="eyebrow">Follow us on Instagram</p>
           <h2>@${instagramHandle}</h2>
@@ -1256,7 +1262,7 @@ function homePage() {
         <div class="ig-feed-footer">
           <a class="btn btn-secondary" href="${instagramUrl}" target="_blank" rel="noreferrer">${igIcon} Follow @${instagramHandle}</a>
         </div>
-      </section>
+      </section>` : ''}
 
       <section class="section container cta-band cta-band-polished section-tight-bottom">
         <div>
@@ -1266,7 +1272,9 @@ function homePage() {
         </div>
         <div class="cta-actions-stack">
           <a class="btn btn-primary" href="/custom-orders">Request a Custom Bouquet</a>
-          <a class="btn btn-secondary" href="${instagramUrl}?hl=en" target="_blank" rel="noreferrer">Message us on Instagram</a>
+          ${instagramActive
+            ? `<a class="btn btn-secondary" href="${instagramUrl}?hl=en" target="_blank" rel="noreferrer">Message us on Instagram</a>`
+            : `<a class="btn btn-secondary" href="${whatsappMessageUrl("Hi Bloomfield, I'd like a custom bouquet.")}" target="_blank" rel="noreferrer">Message us on WhatsApp</a>`}
         </div>
       </section>
     </main>
@@ -1377,7 +1385,7 @@ function productPage(id) {
           ${productQuantityMarkup(product)}
           <div class="product-actions product-detail-actions">
             <button class="btn btn-primary" data-add="${product.id}">Add to Cart</button>
-            <a class="btn btn-secondary" href="${product.instagramPost || instagramUrl + '?hl=en'}" target="_blank" rel="noreferrer">DM to Customize</a>
+            <a class="btn btn-secondary" href="${instagramActive ? (product.instagramPost || instagramUrl + '?hl=en') : whatsappMessageUrl(`Hi Bloomfield, I'd like to customise the ${product.name}.`)}" target="_blank" rel="noreferrer">${instagramActive ? 'DM to Customize' : 'WhatsApp to Customize'}</a>
           </div>
           <p>Need a custom size or colour palette? <a class="text-link" href="/custom-orders">Request a custom bouquet</a>.</p>
         </div>
@@ -1437,7 +1445,7 @@ function customOrdersPage() {
         <p>Tell us what you're celebrating, the color palette you prefer, and the mood you want the arrangement to capture. We'll build something beautifully curated for your moment.</p>
         <div class="contact-list">
           <div class="social-btn-group">
-            <a class="social-btn" href="${instagramUrl}" target="_blank" rel="noreferrer">${igIcon} DM us on Instagram</a>
+            ${instagramActive ? `<a class="social-btn" href="${instagramUrl}" target="_blank" rel="noreferrer">${igIcon} DM us on Instagram</a>` : ''}
             <a class="social-btn" href="${whatsappUrl}" target="_blank" rel="noreferrer">${waIcon} WhatsApp us</a>
           </div>
           <p><strong>Phone:</strong> ${phoneNumber}</p>
@@ -1479,7 +1487,7 @@ function deliveryPage() {
         <h2>How ordering works</h2>
       </div>
       <div class="bullet-grid">
-        <div class="bullet-card">Browse bouquet inspiration on Instagram or on the shop page.</div>
+        <div class="bullet-card">Browse bouquet inspiration ${instagramActive ? 'on Instagram or ' : ''}on the shop page.</div>
         <div class="bullet-card">Add your favorites to your cart and check out securely online.</div>
         <div class="bullet-card">We'll confirm your delivery details and get your bouquet ready for delivery.</div>
       </div>
@@ -1531,7 +1539,7 @@ function flowerCarePage() {
           <div class="bullet-grid">
             <div class="bullet-card">Remove leaves below the water line to help prevent bacteria buildup.</div>
             <div class="bullet-card">Keep your bouquet away from direct sunlight, heat, and strong wind or air-conditioning.</div>
-            <div class="bullet-card">Contact Bloomfield Flowers on Instagram if you want bouquet-specific care advice.</div>
+            <div class="bullet-card">Message Bloomfield Flowers on ${instagramActive ? 'Instagram' : 'WhatsApp'} if you want bouquet-specific care advice.</div>
           </div>
         </div>
       </section>
@@ -1650,7 +1658,7 @@ function lilyCareSection() {
           <div class="lily-block lily-shop">
             <div class="lily-shop-head">
               <h3>Bouquets with lilies</h3>
-              <p>Still have a question? <a class="text-link" href="${instagramUrl}" target="_blank" rel="noreferrer">Send us a DM on Instagram</a>.</p>
+              <p>Still have a question? <a class="text-link" href="${instagramActive ? instagramUrl : whatsappUrl}" target="_blank" rel="noreferrer">${instagramActive ? 'Send us a DM on Instagram' : 'Message us on WhatsApp'}</a>.</p>
             </div>
             <div class="lily-shop-grid">
               ${lilyProducts.map((p) => `
@@ -1677,7 +1685,7 @@ function contactPage() {
         <div class="contact-list">
           <div class="social-btn-group">
             <a class="social-btn" href="mailto:${emailAddress}">${emailIcon} ${emailAddress}</a>
-            <a class="social-btn" href="${instagramUrl}" target="_blank" rel="noreferrer">${igIcon} @${instagramHandle}</a>
+            ${instagramActive ? `<a class="social-btn" href="${instagramUrl}" target="_blank" rel="noreferrer">${igIcon} @${instagramHandle}</a>` : ''}
             <a class="social-btn" href="${whatsappUrl}" target="_blank" rel="noreferrer">${waIcon} ${phoneNumber}</a>
           </div>
           <p class="contact-hours"><strong>Business Hours:</strong> ${businessHours}</p>
@@ -1735,7 +1743,7 @@ function cartPage() {
         <div class="summary-actions">
           <a class="btn btn-primary" href="/checkout">Proceed to Checkout</a>
         </div>
-        <p class="form-note cart-dm-note">Have a question before ordering? <a href="${instagramUrl}?hl=en" target="_blank" rel="noreferrer">Message us on Instagram</a></p>
+        <p class="form-note cart-dm-note">Have a question before ordering? <a href="${instagramActive ? instagramUrl + '?hl=en' : whatsappUrl}" target="_blank" rel="noreferrer">${instagramActive ? 'Message us on Instagram' : 'Message us on WhatsApp'}</a></p>
       </aside>
     </main>
   `, 'cart')
@@ -1834,7 +1842,7 @@ function checkoutCompletePage() {
         <div class="form-status form-status-persistent ${transactionRef ? 'form-status-working' : 'form-status-error'}" data-payment-status aria-live="polite">
           ${transactionRef
             ? 'We\'re confirming your payment — this only takes a moment. Please don\'t close this page.'
-            : 'We could not verify the payment — no transaction reference was found. Please contact us on Instagram or WhatsApp if you completed a payment.'}
+            : `We could not verify the payment — no transaction reference was found. Please contact us on ${contactVia} if you completed a payment.`}
         </div>
         ${transactionRef ? `<p class="form-note">Reference: <strong>${esc(transactionRef)}</strong></p>` : ''}
         <div class="checkout-actions">
@@ -1847,10 +1855,10 @@ function checkoutCompletePage() {
         <h3>What happens next</h3>
         <div class="checkout-next-steps-grid">
           <div class="bullet-card checkout-next-step"><p>We'll confirm your order and check flower availability for your bouquet.</p></div>
-          <div class="bullet-card checkout-next-step"><p>We'll contact you on WhatsApp or Instagram to confirm your delivery window.</p></div>
+          <div class="bullet-card checkout-next-step"><p>We'll contact you on ${contactVia} to confirm your delivery window.</p></div>
           <div class="bullet-card checkout-next-step"><p>Your bouquet is beautifully prepared and delivered with care on the agreed day.</p></div>
         </div>
-        <p class="summary-note checkout-complete-contact-note">Questions? <a href="${whatsappUrl}" target="_blank" rel="noreferrer">WhatsApp us</a> or <a href="${instagramUrl}?hl=en" target="_blank" rel="noreferrer">message us on Instagram</a> — we respond quickly.</p>
+        <p class="summary-note checkout-complete-contact-note">Questions? <a href="${whatsappUrl}" target="_blank" rel="noreferrer">WhatsApp us</a>${instagramActive ? ` or <a href="${instagramUrl}?hl=en" target="_blank" rel="noreferrer">message us on Instagram</a>` : ''} — we respond quickly.</p>
       </aside>
     </main>
   `, 'checkout-complete')
@@ -1867,7 +1875,7 @@ function termsPage() {
       <p>Bloomfield Flowers is a luxury floral gifting brand based in Nigeria, serving ${serviceCitiesText}. We create bespoke bouquets and floral arrangements for romance, birthdays, anniversaries, and celebrations.</p>
 
       <h2>2. Orders</h2>
-      <p>All orders are subject to flower availability. Placing an order and completing payment does not constitute a guaranteed acceptance until we have confirmed availability with you. We will contact you via WhatsApp or Instagram within a reasonable time after your order is placed to confirm details.</p>
+      <p>All orders are subject to flower availability. Placing an order and completing payment does not constitute a guaranteed acceptance until we have confirmed availability with you. We will contact you via ${contactVia} within a reasonable time after your order is placed to confirm details.</p>
       <p>We reserve the right to cancel any order and issue a full refund if we are unable to fulfil it due to stock unavailability or circumstances beyond our control.</p>
 
       <h2>3. Pricing</h2>
@@ -1887,7 +1895,7 @@ function termsPage() {
       <p>If a delivery attempt fails because the recipient is unavailable or the address provided is incorrect, a redelivery fee will apply. The redelivery fee will be communicated to you before a second attempt is made.</p>
 
       <h2>7. Refunds &amp; Cancellations</h2>
-      <p>Due to the perishable nature of fresh flowers, <strong>we do not offer refunds once an order has been prepared</strong>. If you need to cancel, please contact us via WhatsApp or Instagram as soon as possible. Cancellations received before bouquet preparation has begun may be eligible for a full refund at our discretion.</p>
+      <p>Due to the perishable nature of fresh flowers, <strong>we do not offer refunds once an order has been prepared</strong>. If you need to cancel, please contact us via ${contactVia} as soon as possible. Cancellations received before bouquet preparation has begun may be eligible for a full refund at our discretion.</p>
       <p>If your flowers arrive in a condition that does not meet a reasonable standard of quality, please photograph them and contact us within 2 hours of delivery. We will review each case individually and, where appropriate, offer a replacement or store credit.</p>
 
       <h2>8. Substitutions</h2>
@@ -1911,7 +1919,7 @@ function termsPage() {
       <h2>14. Contact Us</h2>
       <p>If you have any questions about these terms, please contact us:</p>
       <ul>
-        <li>Instagram: <a href="${instagramUrl}" target="_blank" rel="noreferrer">@bloomfieldflowers_</a></li>
+        ${instagramActive ? `<li>Instagram: <a href="${instagramUrl}" target="_blank" rel="noreferrer">@bloomfieldflowers_</a></li>` : ''}
         <li>Email: <a href="mailto:${emailAddress}">${emailAddress}</a></li>
         <li>WhatsApp: <a href="${whatsappUrl}" target="_blank" rel="noreferrer">${phoneNumber}</a></li>
       </ul>
@@ -2024,7 +2032,7 @@ function router(route = checkoutResultState()) {
       setPageMeta('Flower Care Tips', 'How to care for your Bloomfield bouquet and keep it fresh for longer, plus our lily care guide: why lilies arrive in bud, removing pollen and keeping pets safe.')
       return flowerCarePage()
     case 'contact':
-      setPageMeta('Contact Us', 'Reach Bloomfield Flowers via WhatsApp, Instagram, or email.')
+      setPageMeta('Contact Us', `Reach Bloomfield Flowers via ${instagramActive ? 'WhatsApp, Instagram, or email' : 'WhatsApp or email'}.`)
       return contactPage()
     case 'cart':
       setPageMeta('Your Cart')
@@ -2072,7 +2080,7 @@ async function handleCheckoutSubmit(event) {
   }
 
   if (syncPhSameDayNotice(form)) {
-    status.textContent = 'Same-day delivery in Port Harcourt can only be booked by phone, WhatsApp or Instagram. Please choose tomorrow or later to pay online.'
+    status.textContent = `Same-day delivery in Port Harcourt can only be booked by phone, ${contactVia}. Please choose tomorrow or later to pay online.`
     status.className = 'form-status form-status-error'
     status.dataset.reason = 'ph-same-day'
     form.querySelector('[data-ph-same-day-notice]')?.scrollIntoView({ block: 'center', behavior: 'smooth' })
@@ -2185,8 +2193,8 @@ async function verifyReturnedPayment(retryCount = 0) {
       const feePending = (paidDraft.deliveryMethod || 'delivery') !== 'pickup' && Boolean(paidDraft.area) && !lookupDeliveryFee(paidDraft.city, paidDraft.area).fee
       if (titleEl) titleEl.textContent = 'Order confirmed!'
       target.textContent = feePending
-        ? `Payment received for your bouquet (ref: ${ref}). Your delivery area isn't on our standard list, so the delivery fee wasn't included. We'll contact you on WhatsApp or Instagram shortly to confirm the delivery fee before we dispatch. Thank you for choosing Bloomfield Flowers!`
-        : `Payment received (ref: ${ref}). We'll reach out on WhatsApp or Instagram shortly to confirm your delivery. Thank you for choosing Bloomfield Flowers!`
+        ? `Payment received for your bouquet (ref: ${ref}). Your delivery area isn't on our standard list, so the delivery fee wasn't included. We'll contact you on ${contactVia} shortly to confirm the delivery fee before we dispatch. Thank you for choosing Bloomfield Flowers!`
+        : `Payment received (ref: ${ref}). We'll reach out on ${contactVia} shortly to confirm your delivery. Thank you for choosing Bloomfield Flowers!`
       target.className = 'form-status form-status-persistent form-status-success'
       const purchasedCity = getCheckoutDraft().city || 'Abuja'
       const purchaseValue = checkoutGrandTotal(purchasedCity)
@@ -2201,7 +2209,7 @@ async function verifyReturnedPayment(retryCount = 0) {
     } else if (paymentState === 'failed' || paymentState === 'fail') {
       const d = getCheckoutDraft(); delete d._pendingCheckout; saveCheckoutDraft(d)
       if (titleEl) titleEl.textContent = 'Payment unsuccessful'
-      target.textContent = 'Your payment was not completed. Your cart is saved — please return to checkout and try again, or contact us on Instagram or WhatsApp if you need help.'
+      target.textContent = `Your payment was not completed. Your cart is saved — please return to checkout and try again, or contact us on ${contactVia} if you need help.`
       target.className = 'form-status form-status-persistent form-status-error'
     } else if (paymentState === 'abandoned') {
       const d = getCheckoutDraft(); delete d._pendingCheckout; saveCheckoutDraft(d)
@@ -2216,14 +2224,14 @@ async function verifyReturnedPayment(retryCount = 0) {
         setTimeout(() => verifyReturnedPayment(retryCount + 1), 5000)
       } else {
         if (titleEl) titleEl.textContent = 'Payment not yet confirmed'
-        target.textContent = `Payment is still being confirmed (ref: ${ref}). Your cart and checkout details are saved. Please do not pay again while we check. Use the button below to check again, or contact us on WhatsApp or Instagram with your reference.`
+        target.textContent = `Payment is still being confirmed (ref: ${ref}). Your cart and checkout details are saved. Please do not pay again while we check. Use the button below to check again, or contact us on ${contactVia} with your reference.`
         target.className = 'form-status form-status-persistent form-status-working'
         const retryButton = document.querySelector('[data-payment-retry]')
         if (retryButton) retryButton.hidden = false
       }
     } else {
       if (titleEl) titleEl.textContent = 'Payment status unclear'
-      target.textContent = `We could not confirm your payment status (ref: ${ref}). Your cart and checkout details are saved. Please do not pay again yet. Check again below or contact us on WhatsApp or Instagram with your reference.`
+      target.textContent = `We could not confirm your payment status (ref: ${ref}). Your cart and checkout details are saved. Please do not pay again yet. Check again below or contact us on ${contactVia} with your reference.`
       target.className = 'form-status form-status-persistent form-status-working'
       const retryButton = document.querySelector('[data-payment-retry]')
       if (retryButton) retryButton.hidden = false
@@ -2231,7 +2239,7 @@ async function verifyReturnedPayment(retryCount = 0) {
   } catch (error) {
     if (!target.isConnected) return
     if (titleEl) titleEl.textContent = 'Unable to verify payment'
-    target.textContent = `Unable to verify payment status (ref: ${transactionRef}). Your cart and checkout details are saved. Please do not pay again yet. Check again below or contact us on Instagram or WhatsApp with your reference number.`
+    target.textContent = `Unable to verify payment status (ref: ${transactionRef}). Your cart and checkout details are saved. Please do not pay again yet. Check again below or contact us on ${contactVia} with your reference number.`
     target.className = 'form-status form-status-persistent form-status-error'
     const retryButton = document.querySelector('[data-payment-retry]')
     if (retryButton) retryButton.hidden = false
@@ -2274,11 +2282,11 @@ async function handleContactSubmit(event) {
     status.className = 'form-status form-status-success contact-success-state'
     status.innerHTML = `
       <p><strong>Message received!</strong> We'll be in touch soon.</p>
-      <p>You can also follow up with us directly on Instagram. Copy your message below and paste it into our DM.</p>
+      <p>You can also follow up with us directly on ${instagramActive ? 'Instagram' : 'WhatsApp'}. Copy your message below and paste it into ${instagramActive ? 'our DM' : 'the chat'}.</p>
       <textarea class="contact-copy-box" readonly rows="4" data-msg-display></textarea>
       <div class="contact-success-actions">
         <button class="btn btn-secondary" data-copy-msg>Copy message</button>
-        <a class="btn btn-primary" href="${igUrl}" target="_blank" rel="noreferrer">Open Instagram DM</a>
+        <a class="btn btn-primary" href="${instagramActive ? igUrl : whatsappMessageUrl(msgText)}" target="_blank" rel="noreferrer">${instagramActive ? 'Open Instagram DM' : 'Open WhatsApp'}</a>
       </div>
     `
     const msgDisplay = status.querySelector('[data-msg-display]')
@@ -2294,7 +2302,7 @@ async function handleContactSubmit(event) {
     })
   } catch (err) {
     status.className = 'form-status form-status-error'
-    status.textContent = err.message || 'Unable to send. Please try again or reach out on Instagram.'
+    status.textContent = err.message || `Unable to send. Please try again or reach out on ${instagramActive ? 'Instagram' : 'WhatsApp'}.`
     status.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
     submit.disabled = false
   }
@@ -2352,6 +2360,7 @@ function bindProductGalleries(root = document) {
 }
 
 async function loadInstagramFeed() {
+  if (!instagramActive) return
   const grid = document.getElementById('ig-feed-grid')
   if (!grid) return
 
@@ -2699,7 +2708,7 @@ function renderApp() {
     lastRenderedRoute = route
   } catch (err) {
     console.error('Render error:', err)
-    if (app) app.innerHTML = '<div style="padding:3rem;text-align:center"><p>Something went wrong loading this page. <a href="/">Reload</a> or <a href="https://www.instagram.com/bloomfieldflowers_/" target="_blank">contact us on Instagram</a>.</p></div>'
+    if (app) app.innerHTML = '<div style="padding:3rem;text-align:center"><p>Something went wrong loading this page. <a href="/">Reload</a> or <a href="https://wa.me/2347011203325" target="_blank">contact us on WhatsApp</a>.</p></div>'
   }
 }
 

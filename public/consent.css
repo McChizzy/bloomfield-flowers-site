@@ -63,3 +63,6 @@
 @media (prefers-reduced-motion: reduce) {
   .bf-consent * { scroll-behavior: auto; }
 }
+/* Pages with a footer "Cookie settings" link don't need the floating button (it covered checkout fields on phones).
+   Pages without one (the Port Harcourt landing pages) keep it. */
+body:has([data-cookie-settings]) .bf-cookie-settings { display: none; }

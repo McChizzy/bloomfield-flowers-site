@@ -9,11 +9,11 @@
   var lastMarketingPath = null
   var currentPage = { path: location.pathname, title: document.title }
   var root
-  // Google Ads (Marketing category). Conversions are sent as named events to the Ads tag; in Google Ads each
-  // conversion action's "Event" is set to the matching custom event name (purchase / whatsapp_click /
-  // phone_click). If an action uses a classic label instead, put it here and the labelled form is sent instead.
+  // Google Ads (Marketing category). Each label comes from a conversion action created with "Manually using
+  // code" in Google Ads (Goals > Summary > + Create conversion action); its event snippet shows
+  // send_to: 'AW-18613583436/<LABEL>'. An empty label means that conversion isn't sent.
+  // https://support.google.com/google-ads/answer/12216226
   var GOOGLE_ADS_ID = 'AW-18613583436'
-  var GOOGLE_ADS_EVENTS = { purchase: 'purchase', whatsapp: 'whatsapp_click', phone: 'phone_click' }
   var GOOGLE_ADS_LABELS = { purchase: '', whatsapp: '', phone: '' }
   var googleReady = false
 
@@ -137,12 +137,11 @@
   }
 
   function adsConversion(name, properties) {
-    var eventName = GOOGLE_ADS_EVENTS[name]
-    if (!eventName || !allows('marketing') || !started.marketing) return
-    var label = GOOGLE_ADS_LABELS[name]
-    var params = { send_to: label ? GOOGLE_ADS_ID + '/' + label : GOOGLE_ADS_ID }
+    var label = Object.prototype.hasOwnProperty.call(GOOGLE_ADS_LABELS, name) && GOOGLE_ADS_LABELS[name]
+    if (!label || !allows('marketing') || !started.marketing) return
+    var params = { send_to: GOOGLE_ADS_ID + '/' + label }
     Object.keys(properties || {}).forEach(function (key) { params[key] = properties[key] })
-    gtagRaw('event', label ? 'conversion' : eventName, params)
+    gtagRaw('event', 'conversion', params)
   }
 
   function marketingEvent(name, properties) {

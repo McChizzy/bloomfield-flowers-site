@@ -155,7 +155,7 @@ function runtime(options = {}) {
   }
   const window = { ...eventTarget(), document, localStorage, location }
   const context = vm.createContext({ window, document, localStorage, location, Date: FixedDate })
-  vm.runInContext(source, context, { filename: 'public/consent.js', timeout: 1000 })
+  vm.runInContext(options.sourceTransform ? options.sourceTransform(source) : source, context, { filename: 'public/consent.js', timeout: 1000 })
   return {
     window, document, location, scripts, mounted, cookies, cookieWrites,
     storage, storageWrites, storageRemovals, storageClears,
@@ -591,23 +591,24 @@ test('deferred DOM mounting does not track before consent and mounts controls on
   assert.equal(pageviews(browser).length, 1)
 })
 
-test('Google Ads conversions need Marketing consent and go only to the Ads tag', () => {
+test('Google Ads conversions need Marketing consent and a configured label', () => {
   const denied = runtime()
   denied.consent.adsConversion('purchase', { value: 25000, currency: 'NGN', transaction_id: 'BF_1' })
   assertDenied(denied)
 
   const analyticsOnly = runtime({ record: record(true, false) })
   analyticsOnly.consent.adsConversion('purchase', { value: 25000, currency: 'NGN', transaction_id: 'BF_1' })
-  assert.equal(calls(analyticsOnly, 'gtag').some(entry => entry[0] === 'event' && entry[1] === 'purchase'), false)
+  assert.equal(calls(analyticsOnly, 'gtag').some(entry => entry[1] === 'conversion'), false)
 
-  const marketing = runtime({ record: record(false, true) })
-  marketing.consent.adsConversion('purchase', { value: 25000, currency: 'NGN', transaction_id: 'BF_1' })
-  marketing.consent.adsConversion('whatsapp')
-  marketing.consent.adsConversion('phone')
-  marketing.consent.adsConversion('unknown', { value: 1 })
-  assert.deepEqual(calls(marketing, 'gtag').filter(entry => entry[0] === 'event'), [
-    ['event', 'purchase', { send_to: 'AW-18613583436', value: 25000, currency: 'NGN', transaction_id: 'BF_1' }],
-    ['event', 'whatsapp_click', { send_to: 'AW-18613583436' }],
-    ['event', 'phone_click', { send_to: 'AW-18613583436' }]
+  // Labels ship empty until copied from Google Ads, so even with Marketing consent nothing is sent yet.
+  const all = runtime({ record: record(true, true) })
+  for (const name of ['purchase', 'whatsapp', 'phone', 'unknown', 'toString']) all.consent.adsConversion(name, { value: 1 })
+  assert.equal(calls(all, 'gtag').some(entry => entry[1] === 'conversion'), false)
+
+  // With a label configured, the documented event snippet shape is sent to the Ads tag.
+  const labelled = runtime({ record: record(false, true), sourceTransform: code => code.replace("purchase: ''", "purchase: 'TESTLABEL'") })
+  labelled.consent.adsConversion('purchase', { value: 25000, currency: 'NGN', transaction_id: 'BF_1' })
+  assert.deepEqual(calls(labelled, 'gtag').filter(entry => entry[0] === 'event'), [
+    ['event', 'conversion', { send_to: 'AW-18613583436/TESTLABEL', value: 25000, currency: 'NGN', transaction_id: 'BF_1' }]
   ])
 })

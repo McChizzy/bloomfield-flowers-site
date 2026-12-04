@@ -3380,3 +3380,117 @@ p {
 }
 
 .lily-block-intro { margin: -0.4rem 0 1.1rem; color: var(--muted); }
+
+/* ── Clarity fixes (Dec 2026) ───────────────────────────────────── */
+/* Hero trust pills are links now */
+a.hero-highlight-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+a.hero-highlight-link span { color: var(--primary); font-weight: 700; }
+a.hero-highlight-link:hover { border-color: var(--primary); background: #fff; }
+
+/* Cart: thumbnail + linked name */
+.cart-item-card {
+  grid-template-columns: 84px minmax(0, 1.5fr) auto auto;
+}
+.cart-item-thumb {
+  display: block;
+  width: 84px;
+  height: 84px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--surface-soft);
+}
+.cart-item-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cart-item-name { color: inherit; text-decoration: none; }
+.cart-item-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cart-item-info h3 { margin-bottom: 0.25rem; }
+
+/* Cart: sticky checkout bar (phones only) */
+.cart-sticky-bar { display: none; }
+
+/* Shop: end-of-list prompt */
+.shop-end-prompt {
+  margin-top: 2.5rem;
+  padding: 1.75rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--surface), var(--surface-soft));
+}
+.shop-end-prompt h3 { margin: 0 0 0.4rem; }
+.shop-end-prompt p:not(.eyebrow) { margin: 0; color: var(--muted); max-width: 36rem; }
+.shop-end-prompt .eyebrow { margin-bottom: 0.5rem; }
+.shop-end-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
+.shop-end-toast {
+  position: fixed;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 900;
+  width: min(380px, calc(100% - 32px));
+  padding: 1.1rem 1.2rem 1.2rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+  animation: shop-end-in 0.35s var(--drawer-ease);
+}
+.shop-end-toast[hidden] { display: none; }
+.shop-end-toast strong { display: block; color: var(--primary-dark); padding-right: 1.5rem; }
+.shop-end-toast p { margin: 0.35rem 0 0.85rem; font-size: 0.92rem; color: var(--muted); }
+.shop-end-toast .btn-sm { padding: 0.6rem 0.9rem; font-size: 0.85rem; }
+.shop-end-toast-close {
+  position: absolute; top: 0.4rem; right: 0.5rem;
+  width: 2rem; height: 2rem; border: 0; background: none;
+  font-size: 1.4rem; line-height: 1; color: var(--muted); cursor: pointer;
+}
+@keyframes shop-end-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .shop-end-toast { animation: none; } }
+
+@media (max-width: 760px) {
+  .cart-item-card {
+    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-areas: "thumb info" "qty total";
+    align-items: center;
+  }
+  .cart-item-thumb { grid-area: thumb; width: 72px; height: 72px; align-self: start; }
+  .cart-item-info { grid-area: info; }
+  .cart-item-card .qty-controls { grid-area: qty; }
+  .cart-item-card > strong { grid-area: total; justify-self: end; }
+
+  .cart-layout.has-sticky-bar { padding-bottom: 6rem; }
+  .cart-sticky-bar {
+    display: flex;
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 800;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 16px calc(0.75rem + env(safe-area-inset-bottom));
+    background: rgba(255, 250, 248, 0.97);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -8px 24px rgba(110, 53, 86, 0.08);
+  }
+  .cart-sticky-total { display: grid; line-height: 1.2; }
+  .cart-sticky-total span { font-size: 0.8rem; color: var(--muted); }
+  .cart-sticky-total strong { font-size: 1.1rem; color: var(--primary-dark); }
+  .cart-sticky-bar .btn { padding-inline: 1.6rem; }
+
+  .shop-end-prompt { padding: 1.35rem; }
+  .shop-end-actions .btn { flex: 1 1 auto; text-align: center; }
+  .shop-end-toast { left: 16px; right: 16px; width: auto; }
+}
+
+/* Delivery page anchors (#same-day, #delivery-areas) land below the sticky header */
+.info-card[id] { scroll-margin-top: 140px; }

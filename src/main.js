@@ -338,10 +338,11 @@ const landingShowcaseSlides = [
   },
 ]
 
+// Hero trust pills. Clarity showed people tapping these, so each one now links to the answer.
 const heroHighlights = [
-  'Same-day delivery',
-  `${serviceCitiesShortText} delivery`,
-  'Hand-tied premium bouquets',
+  { label: 'Same-day delivery', href: '/delivery#same-day' },
+  { label: `${serviceCitiesShortText} delivery`, href: '/delivery#delivery-areas' },
+  { label: 'Hand-tied premium bouquets', href: '/shop' },
 ]
 
 const heroScene = {
@@ -1153,7 +1154,7 @@ function homePage() {
               <a class="btn btn-secondary" href="/custom-orders">Request Custom Order</a>
             </div>
             <div class="hero-highlights hero-highlights-trust">
-              ${heroHighlights.map((item) => `<div class="hero-highlight-pill hero-highlight-pill-trust">${item}</div>`).join('')}
+              ${heroHighlights.map((item) => `<a class="hero-highlight-pill hero-highlight-pill-trust hero-highlight-link" href="${item.href}">${item.label}<span aria-hidden="true">›</span></a>`).join('')}
             </div>
           </div>
           <div class="hero-photo-wrap">
@@ -1347,9 +1348,65 @@ function shopPage() {
       <div class="product-grid ${shopViewMode === 'compact' ? 'product-grid-compact' : ''}">
         ${visible.map((product) => productCard(product)).join('')}
       </div>
+      ${shopEndPromptMarkup()}
       `}
     </main>
   `, 'shop')
+}
+
+const shopEndPromptMessage = "Hi Bloomfield, I have an inspiration image for a bouquet. Can you make something like this?"
+const shopEndPromptKey = 'bloomfield-shop-end-prompt-seen'
+let shopEndObserver = null
+
+function shopEndPromptMarkup() {
+  const actions = (size = '') => `
+    <a class="btn btn-primary${size}" href="${whatsappMessageUrl(shopEndPromptMessage)}" target="_blank" rel="noreferrer" data-shop-end-cta="whatsapp">Send inspiration on WhatsApp</a>
+    <a class="btn btn-secondary${size}" href="/custom-orders" data-shop-end-cta="customise">Customise a bouquet</a>`
+  return `
+    <section class="shop-end-prompt" data-shop-end-card aria-labelledby="shop-end-title">
+      <div>
+        <p class="eyebrow">Made for you</p>
+        <h3 id="shop-end-title">Can't find what meets your taste?</h3>
+        <p>Send us a message with your inspiration image, or customise one of our existing bouquets.</p>
+      </div>
+      <div class="shop-end-actions">${actions()}</div>
+    </section>
+    <aside class="shop-end-toast" data-shop-end-toast role="dialog" aria-label="Can't find what meets your taste?" hidden>
+      <button type="button" class="shop-end-toast-close" data-shop-end-close aria-label="Close">×</button>
+      <strong>Can't find what meets your taste?</strong>
+      <p>Send us your inspiration image, or customise one of our bouquets.</p>
+      <div class="shop-end-actions">${actions(' btn-sm')}</div>
+    </aside>`
+}
+
+function bindShopEndPrompt() {
+  shopEndObserver?.disconnect()
+  shopEndObserver = null
+  const toast = document.querySelector('[data-shop-end-toast]')
+  const card = document.querySelector('[data-shop-end-card]')
+  const lastProduct = document.querySelector('.product-grid > :last-child')
+  if (!toast || !card || !lastProduct || typeof IntersectionObserver !== 'function') return
+  document.querySelectorAll('[data-shop-end-cta]').forEach((link) => link.addEventListener('click', () => {
+    window.BloomfieldConsent?.event('shop_end_prompt_click', { cta: link.dataset.shopEndCta })
+  }))
+  const hide = () => { toast.hidden = true }
+  toast.querySelector('[data-shop-end-close]')?.addEventListener('click', hide)
+  let seen = false
+  try { seen = sessionStorage.getItem(shopEndPromptKey) === '1' } catch { /* storage unavailable */ }
+  shopEndObserver = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (entry.target === card && entry.isIntersecting) hide()
+      if (entry.target !== lastProduct || !entry.isIntersecting || seen) continue
+      // Don't stack on top of the cookie banner; the inline card below still carries the message.
+      if (document.querySelector('[data-bf-banner]:not([hidden])')) continue
+      seen = true
+      try { sessionStorage.setItem(shopEndPromptKey, '1') } catch { /* storage unavailable */ }
+      toast.hidden = false
+      window.BloomfieldConsent?.event('shop_end_prompt_view')
+    }
+  }, { threshold: 0.5 })
+  shopEndObserver.observe(lastProduct)
+  shopEndObserver.observe(card)
 }
 
 function productPage(id) {
@@ -1477,9 +1534,9 @@ function deliveryPage() {
       <h1>Delivery Information</h1>
       <p>We want your flowers to arrive beautifully and on time. Please review our delivery guidance before placing your order.</p>
       <div class="info-list">
-        <div class="info-card"><h3>Locations Served</h3><p>Bloomfield Flowers currently serves ${serviceCitiesText}, Nigeria.</p></div>
+        <div class="info-card" id="delivery-areas"><h3>Locations Served</h3><p>Bloomfield Flowers currently serves ${serviceCitiesText}, Nigeria.</p></div>
         <div class="info-card"><h3>Port Harcourt Delivery</h3><p>PH town, Old GRA, Eastern Bypass, Trans Amadi, Woji, and selected nearby areas are part of the Port Harcourt launch flow. Outskirts are confirmed before payment.</p></div>
-        <div class="info-card"><h3>Same-Day Delivery</h3><p>Same-day delivery is available for confirmed orders placed before 2pm. Orders after that may roll into the next delivery window.</p></div>
+        <div class="info-card" id="same-day"><h3>Same-Day Delivery</h3><p>Same-day delivery is available for confirmed orders placed before 2pm. Orders after that may roll into the next delivery window.</p></div>
         <div class="info-card"><h3>Delivery Confirmation</h3><p>Delivery details and fees are confirmed before payment. Standard delivery cutoff is 7pm.</p></div>
       </div>
       <div class="section-heading top-gap">
@@ -1708,15 +1765,18 @@ function cartPage() {
   const city = getCartCity()
   const items = cartDetailed(city)
   return shell(`
-    <main class="section container split-page cart-layout">
+    <main class="section container split-page cart-layout${getCart().length ? ' has-sticky-bar' : ''}">
       <div>
         <p class="eyebrow">Cart</p>
         <h1>Your Cart</h1>
         ${items.length ? items.map((item) => `
           <div class="cart-item-card">
-            <div>
+            <a class="cart-item-thumb" href="/product/${item.product.id}" aria-label="View ${esc(item.product.name)}">
+              <img src="${item.product.image}" alt="" loading="lazy" decoding="async">
+            </a>
+            <div class="cart-item-info">
               <p class="product-category">${item.product.category}</p>
-              <h3>${item.product.name}</h3>
+              <h3><a class="cart-item-name" href="/product/${item.product.id}">${item.product.name}</a></h3>
               <p>${item.available ? `${naira.format(item.unitPrice)} each` : `Not available in ${esc(city)}`}</p>
               ${item.addOns.length ? `<p class="cart-item-addons">${esc(addOnSummaryText(item.addOns))}</p>` : ''}
             </div>
@@ -1745,6 +1805,14 @@ function cartPage() {
         </div>
         <p class="form-note cart-dm-note">Have a question before ordering? <a href="${instagramActive ? instagramUrl + '?hl=en' : whatsappUrl}" target="_blank" rel="noreferrer">${instagramActive ? 'Message us on Instagram' : 'Message us on WhatsApp'}</a></p>
       </aside>
+      ${items.length ? `
+      <div class="cart-sticky-bar" data-cart-sticky-bar>
+        <div class="cart-sticky-total">
+          <span>${cartCount()} ${cartCount() === 1 ? 'item' : 'items'}</span>
+          <strong>${naira.format(cartTotal(city))}</strong>
+        </div>
+        <a class="btn btn-primary" href="/checkout">Checkout</a>
+      </div>` : ''}
     </main>
   `, 'cart')
 }
@@ -2458,6 +2526,8 @@ function bindEvents() {
       renderApp()
     })
   })
+
+  bindShopEndPrompt()
 
   document.querySelectorAll('[data-qty]').forEach((button) => {
     button.addEventListener('click', () => updateQty(button.dataset.id, button.dataset.qty === 'plus' ? 1 : -1))

@@ -9,6 +9,7 @@ npm run build && npm run preview
 
 ## Stack
 - **Frontend:** `src/main.js` (single file SPA, hash routing `#/route`, no framework). `router()` → `shell()` → `app.innerHTML` → `bindEvents()` on every render.
+- **Card images:** grids/cart use `<image>-card.webp` (640px) via `cardImageTag()`. After adding or replacing a product photo, run `scripts/make-card-images.py` (instructions inside). Missing cards fall back to the full photo.
 - **Catalog:** `src/catalog.js` — source of truth. `parsePriceValue(price, city)` returns low for Lagos, high for Abuja. No variant picker.
 - **Delivery fees:** `lookupDeliveryFee(city, area)` in `src/delivery-zones.js` — re-validated server-side in `api/checkout/initiate.js`.
 - **State:** `localStorage` — `bloomfield-cart` `[{id,qty}]`, `bloomfield-checkout-draft`, `bloomfield-hero-index`.

@@ -879,7 +879,7 @@ function productCard(product) {
   return `
     <article class="product-card" id="product-${product.id}">
       <a class="product-card-media" href="/product/${product.id}" data-product-link="${product.id}">
-        <img src="${product.image}" alt="${product.name}" loading="lazy" decoding="async" width="400" height="480">
+        ${cardImageTag(product.image, product.name, 'width="400" height="480"')}
         ${productBadgeMarkup(product)}
         <span class="product-quick-view-hint">Tap for details</span>
       </a>
@@ -1358,6 +1358,13 @@ const shopEndPromptMessage = "Hi Bloomfield, I have an inspiration image for a b
 const shopEndPromptKey = 'bloomfield-shop-end-prompt-seen'
 let shopEndObserver = null
 
+// Grids show a 640px "-card" copy of each product's main photo (made by scripts/make-card-images.py);
+// product pages keep the full-size photos. Falls back to the full photo if a card copy is missing.
+function cardImageTag(url, alt, attrs = '') {
+  const card = url.endsWith('.webp') ? url.replace(/\.webp$/, '-card.webp') : url
+  return `<img src="${card}" alt="${alt}" loading="lazy" decoding="async"${attrs ? ' ' + attrs : ''}${card !== url ? ` onerror="this.onerror=null;this.src='${url}'"` : ''}>`
+}
+
 function shopEndPromptMarkup() {
   const actions = (size = '') => `
     <a class="btn btn-primary${size}" href="${whatsappMessageUrl(shopEndPromptMessage)}" target="_blank" rel="noreferrer" data-shop-end-cta="whatsapp">Send inspiration on WhatsApp</a>
@@ -1720,7 +1727,7 @@ function lilyCareSection() {
             <div class="lily-shop-grid">
               ${lilyProducts.map((p) => `
                 <a class="lily-shop-card" href="/product/${p.id}">
-                  <img src="${p.image}" alt="${esc(p.name)}" loading="lazy" decoding="async">
+                  ${cardImageTag(p.image, esc(p.name))}
                   <span>${p.name}</span>
                 </a>
               `).join('')}
@@ -1772,7 +1779,7 @@ function cartPage() {
         ${items.length ? items.map((item) => `
           <div class="cart-item-card">
             <a class="cart-item-thumb" href="/product/${item.product.id}" aria-label="View ${esc(item.product.name)}">
-              <img src="${item.product.image}" alt="" loading="lazy" decoding="async">
+              ${cardImageTag(item.product.image, '')}
             </a>
             <div class="cart-item-info">
               <p class="product-category">${item.product.category}</p>

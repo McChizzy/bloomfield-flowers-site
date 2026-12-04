@@ -9,9 +9,11 @@
   var lastMarketingPath = null
   var currentPage = { path: location.pathname, title: document.title }
   var root
-  // Google Ads (Marketing category). Labels come from Google Ads > Goals > Conversions > (action) >
-  // Tag setup > event snippet: send_to 'AW-18613583436/<LABEL>'. An empty label means that conversion isn't sent.
+  // Google Ads (Marketing category). Conversions are sent as named events to the Ads tag; in Google Ads each
+  // conversion action's "Event" is set to the matching custom event name (purchase / whatsapp_click /
+  // phone_click). If an action uses a classic label instead, put it here and the labelled form is sent instead.
   var GOOGLE_ADS_ID = 'AW-18613583436'
+  var GOOGLE_ADS_EVENTS = { purchase: 'purchase', whatsapp: 'whatsapp_click', phone: 'phone_click' }
   var GOOGLE_ADS_LABELS = { purchase: '', whatsapp: '', phone: '' }
   var googleReady = false
 
@@ -115,7 +117,7 @@
     var path = cleanPath(currentPage.path)
     if (allows('analytics') && lastAnalyticsPath !== path) {
       lastAnalyticsPath = path
-      window.gtag('event', 'page_view', { page_path: path, page_location: location.origin + path, page_title: currentPage.title })
+      window.gtag('event', 'page_view', { send_to: 'G-DVYDV8VK98', page_path: path, page_location: location.origin + path, page_title: currentPage.title })
       window.va('pageview', { path: path, route: path.indexOf('/product/') === 0 ? '/product/[id]' : path })
     }
     if (allows('marketing') && lastMarketingPath !== path) {
@@ -125,15 +127,22 @@
   }
 
   function event(name, properties) {
-    if (allows('analytics') && typeof window.gtag === 'function') window.gtag('event', name, properties || {})
+    // Addressed to Google Analytics only: an event without send_to would also reach the Google Ads tag and
+    // double-count purchases there.
+    if (allows('analytics') && typeof window.gtag === 'function') {
+      var params = { send_to: 'G-DVYDV8VK98' }
+      Object.keys(properties || {}).forEach(function (key) { params[key] = properties[key] })
+      window.gtag('event', name, params)
+    }
   }
 
   function adsConversion(name, properties) {
+    var eventName = GOOGLE_ADS_EVENTS[name]
+    if (!eventName || !allows('marketing') || !started.marketing) return
     var label = GOOGLE_ADS_LABELS[name]
-    if (!label || !allows('marketing') || !started.marketing) return
-    var params = { send_to: GOOGLE_ADS_ID + '/' + label }
+    var params = { send_to: label ? GOOGLE_ADS_ID + '/' + label : GOOGLE_ADS_ID }
     Object.keys(properties || {}).forEach(function (key) { params[key] = properties[key] })
-    gtagRaw('event', 'conversion', params)
+    gtagRaw('event', label ? 'conversion' : eventName, params)
   }
 
   function marketingEvent(name, properties) {

@@ -396,6 +396,7 @@ test('pending events are dropped instead of replayed after granting consent', ()
   assertDenied(browser)
   browser.click('[data-bf-accept]')
   assert.deepEqual(pageviews(browser), [['event', 'page_view', {
+    send_to: 'G-DVYDV8VK98',
     page_path: '/current', page_location: browser.location.origin + '/current', page_title: 'Current page'
   }]])
   assert.deepEqual(calls(browser, 'gtag').filter(entry => entry[0] === 'event').map(entry => entry[1]), ['page_view'])
@@ -412,9 +413,9 @@ test('manual pageviews are deduplicated per current clean path and omit query st
   browser.consent.pageview({ path: '/?token=secret#private', title: 'Home' })
   browser.consent.pageview({ path: '///?other=secret' })
   assert.deepEqual(pageviews(browser), [
-    ['event', 'page_view', { page_path: '/flowers', page_location: browser.location.origin + '/flowers', page_title: 'Bloomfield Flowers' }],
-    ['event', 'page_view', { page_path: '/product/roses', page_location: browser.location.origin + '/product/roses', page_title: 'Roses' }],
-    ['event', 'page_view', { page_path: '/', page_location: browser.location.origin + '/', page_title: 'Home' }]
+    ['event', 'page_view', { send_to: 'G-DVYDV8VK98', page_path: '/flowers', page_location: browser.location.origin + '/flowers', page_title: 'Bloomfield Flowers' }],
+    ['event', 'page_view', { send_to: 'G-DVYDV8VK98', page_path: '/product/roses', page_location: browser.location.origin + '/product/roses', page_title: 'Roses' }],
+    ['event', 'page_view', { send_to: 'G-DVYDV8VK98', page_path: '/', page_location: browser.location.origin + '/', page_title: 'Home' }]
   ])
   assert.deepEqual(calls(browser, 'va'), [
     ['pageview', { path: '/flowers', route: '/flowers' }],
@@ -444,13 +445,13 @@ for (const [label, analytics, marketing] of [
     browser.consent.event('add_to_cart', { currency: 'NGN', value: 25000 })
     browser.consent.marketingEvent('AddToCart', { currency: 'NGN', value: 25000 })
     assert.deepEqual(calls(browser, 'gtag').filter(entry => entry[1] === 'add_to_cart'), analytics
-      ? [['event', 'add_to_cart', { currency: 'NGN', value: 25000 }]] : [])
+      ? [['event', 'add_to_cart', { send_to: 'G-DVYDV8VK98', currency: 'NGN', value: 25000 }]] : [])
     assert.deepEqual(calls(browser, 'fbq').filter(entry => entry[1] === 'AddToCart'), marketing
       ? [['track', 'AddToCart', { currency: 'NGN', value: 25000 }]] : [])
     browser.consent.event('analytics_without_properties')
     browser.consent.marketingEvent('MarketingWithoutProperties')
     assert.deepEqual(calls(browser, 'gtag').filter(entry => entry[1] === 'analytics_without_properties'), analytics
-      ? [['event', 'analytics_without_properties', {}]] : [])
+      ? [['event', 'analytics_without_properties', { send_to: 'G-DVYDV8VK98' }]] : [])
     assert.deepEqual(calls(browser, 'fbq').filter(entry => entry[1] === 'MarketingWithoutProperties'), marketing
       ? [['track', 'MarketingWithoutProperties', {}]] : [])
     assertCategories(browser, analytics, marketing)
@@ -590,17 +591,23 @@ test('deferred DOM mounting does not track before consent and mounts controls on
   assert.equal(pageviews(browser).length, 1)
 })
 
-test('Google Ads conversions need Marketing consent and a configured label', () => {
+test('Google Ads conversions need Marketing consent and go only to the Ads tag', () => {
   const denied = runtime()
   denied.consent.adsConversion('purchase', { value: 25000, currency: 'NGN', transaction_id: 'BF_1' })
   assertDenied(denied)
 
   const analyticsOnly = runtime({ record: record(true, false) })
   analyticsOnly.consent.adsConversion('purchase', { value: 25000, currency: 'NGN', transaction_id: 'BF_1' })
-  assert.equal(calls(analyticsOnly, 'gtag').some(entry => entry[1] === 'conversion'), false)
+  assert.equal(calls(analyticsOnly, 'gtag').some(entry => entry[0] === 'event' && entry[1] === 'purchase'), false)
 
-  // Labels ship empty until copied from Google Ads, so even with Marketing consent nothing is sent yet.
-  const all = runtime({ record: record(true, true) })
-  for (const name of ['purchase', 'whatsapp', 'phone', 'unknown']) all.consent.adsConversion(name, { value: 1 })
-  assert.equal(calls(all, 'gtag').some(entry => entry[1] === 'conversion'), false)
+  const marketing = runtime({ record: record(false, true) })
+  marketing.consent.adsConversion('purchase', { value: 25000, currency: 'NGN', transaction_id: 'BF_1' })
+  marketing.consent.adsConversion('whatsapp')
+  marketing.consent.adsConversion('phone')
+  marketing.consent.adsConversion('unknown', { value: 1 })
+  assert.deepEqual(calls(marketing, 'gtag').filter(entry => entry[0] === 'event'), [
+    ['event', 'purchase', { send_to: 'AW-18613583436', value: 25000, currency: 'NGN', transaction_id: 'BF_1' }],
+    ['event', 'whatsapp_click', { send_to: 'AW-18613583436' }],
+    ['event', 'phone_click', { send_to: 'AW-18613583436' }]
+  ])
 })

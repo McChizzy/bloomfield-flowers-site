@@ -9,6 +9,21 @@
   var lastMarketingPath = null
   var currentPage = { path: location.pathname, title: document.title }
   var root
+  // Google Ads (Marketing category). Labels come from Google Ads > Goals > Conversions > (action) >
+  // Tag setup > event snippet: send_to 'AW-18613583436/<LABEL>'. An empty label means that conversion isn't sent.
+  var GOOGLE_ADS_ID = 'AW-18613583436'
+  var GOOGLE_ADS_LABELS = { purchase: '', whatsapp: '', phone: '' }
+  var googleTagLoaded = false
+
+  // Google consent mode: everything denied until the visitor chooses. Raw pushes (not window.gtag, which is
+  // analytics-only) so Google Ads can run with Marketing consent even when Analytics is declined.
+  window.dataLayer = window.dataLayer || []
+  function gtagRaw() { window.dataLayer.push(arguments) }
+  gtagRaw('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' })
+  function loadGoogleTag(id) {
+    if (!googleTagLoaded) { googleTagLoaded = true; gtagRaw('js', new Date()) }
+    script('https://www.googletagmanager.com/gtag/js?id=' + id)
+  }
 
   function parseChoice(value) {
     try {
@@ -47,12 +62,10 @@
   function startAnalytics() {
     if (!allows('analytics') || started.analytics) return
     started.analytics = true
-    window.dataLayer = window.dataLayer || []
     window.gtag = function () { if (allows('analytics')) window.dataLayer.push(arguments) }
-    window.gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' })
-    window.gtag('js', new Date())
+    gtagRaw('consent', 'update', { analytics_storage: 'granted' })
+    loadGoogleTag('G-DVYDV8VK98')
     window.gtag('config', 'G-DVYDV8VK98', { send_page_view: false, currency: 'NGN', allow_google_signals: false, allow_ad_personalization_signals: false })
-    script('https://www.googletagmanager.com/gtag/js?id=G-DVYDV8VK98')
     window.clarity = function () {
       if (allows('analytics')) (window.clarity.q = window.clarity.q || []).push(arguments)
     }
@@ -80,6 +93,10 @@
     pixel('consent', 'grant')
     pixel('init', '1355020789892085')
     script('https://connect.facebook.net/en_US/fbevents.js')
+    // Google Ads conversion measurement only; ad personalisation (remarketing) stays off.
+    gtagRaw('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted' })
+    loadGoogleTag(GOOGLE_ADS_ID)
+    gtagRaw('config', GOOGLE_ADS_ID)
   }
 
   function cleanPath(value) {
@@ -104,6 +121,14 @@
     if (allows('analytics') && typeof window.gtag === 'function') window.gtag('event', name, properties || {})
   }
 
+  function adsConversion(name, properties) {
+    var label = GOOGLE_ADS_LABELS[name]
+    if (!label || !allows('marketing') || !started.marketing) return
+    var params = { send_to: GOOGLE_ADS_ID + '/' + label }
+    Object.keys(properties || {}).forEach(function (key) { params[key] = properties[key] })
+    gtagRaw('event', 'conversion', params)
+  }
+
   function marketingEvent(name, properties) {
     if (allows('marketing') && typeof window.fbq === 'function') window.fbq('track', name, properties || {})
   }
@@ -115,7 +140,7 @@
     while (parts.length > 1) { domains.push('.' + parts.join('.')); parts.shift() }
     names.filter(function (name) {
       return (analytics && /^(_ga(?:_|$)|_gid$|_gat|_gcl_|_clck$|_clsk$)/.test(name)) ||
-        (marketing && /^(_fbp$|_fbc$)/.test(name))
+        (marketing && /^(_fbp$|_fbc$|_gcl_)/.test(name))
     }).forEach(function (name) {
       domains.forEach(function (domain) {
         document.cookie = name + '=; Max-Age=0; path=/; SameSite=Lax' + (domain ? '; domain=' + domain : '')
@@ -185,7 +210,7 @@
       '<p>Optional cookies stay off unless you choose them. Change your mind any time using Cookie settings.</p>' +
       '<div class="bf-cookie-option"><strong>Essential storage</strong><span>Always on. Keeps your basket, checkout details and privacy choice working.</span></div>' +
       '<label class="bf-cookie-option"><span><strong>Analytics</strong><span>Google Analytics, Microsoft Clarity and Vercel Analytics help us understand site use.</span></span><input name="bf-analytics" type="checkbox"></label>' +
-      '<label class="bf-cookie-option"><span><strong>Marketing</strong><span>Meta Pixel helps us measure advertising and understand visits from our ads.</span></span><input name="bf-marketing" type="checkbox"></label>' +
+      '<label class="bf-cookie-option"><span><strong>Marketing</strong><span>Meta Pixel and Google Ads help us measure our advertising and understand visits from our ads.</span></span><input name="bf-marketing" type="checkbox"></label>' +
       '<p>We remember your choice for up to 180 days where browser storage is available. If a choice cannot be saved, optional tracking stays off. Turning optional tracking off refreshes the page to stop loaded trackers, without clearing your basket.</p>' +
       '<p data-bf-storage-warning hidden role="status">Your browser could not save this choice. Optional tracking remains off. You can still shop without it.</p>' +
       '<div class="bf-cookie-actions"><button type="button" class="bf-cookie-button" data-bf-close>Cancel</button>' +
@@ -207,7 +232,7 @@
     pageview()
   }
 
-  window.BloomfieldConsent = { allows: allows, pageview: pageview, event: event, marketingEvent: marketingEvent, openSettings: openSettings }
+  window.BloomfieldConsent = { allows: allows, pageview: pageview, event: event, marketingEvent: marketingEvent, adsConversion: adsConversion, openSettings: openSettings }
   window.addEventListener('storage', function (event) {
     if (event.key !== storageKey && event.key !== null) return
     var updated = readChoice()

@@ -2046,7 +2046,7 @@ function privacyPage() {
 
       <h2>5. Cookies</h2>
       <p>Essential browser storage keeps your basket, checkout details and cookie choices working. You can shop and pay without accepting optional cookies. We remember your cookie choice for up to 180 days where browser storage is available.</p>
-      <p>With your permission, Google Analytics, Microsoft Clarity and Vercel Analytics help us understand site use. Separately, optional Meta Pixel marketing cookies help us measure advertising and understand visits from our ads. These tools do not load until you allow their category.</p>
+      <p>With your permission, Google Analytics, Microsoft Clarity and Vercel Analytics help us understand site use. Separately, optional Meta Pixel and Google Ads marketing cookies help us measure advertising and understand visits from our ads. These tools do not load until you allow their category.</p>
       <p>Choose Accept all, Reject optional or Choose cookies in the banner. Use the Cookie settings button at any time to change or withdraw consent. Turning optional tracking off refreshes the page to stop loaded tools and removes accessible first-party analytics or marketing cookies without clearing your basket. Third-party cookies are also managed through your browser settings. If a choice cannot be saved, optional tracking stays off.</p>
       <p>Google Fonts are loaded via Google's CDN, which may involve data processing by Google. Payment processing and the information you submit for an order are separate from optional tracking.</p>
 
@@ -2276,6 +2276,7 @@ async function verifyReturnedPayment(retryCount = 0) {
       const purchasedIds = getCart().map((item) => item.id)
       if (purchaseValue > 0) {
         trackPixelEvent('Purchase', { value: purchaseValue, currency: 'NGN', content_ids: purchasedIds, content_type: 'product' })
+        window.BloomfieldConsent?.adsConversion('purchase', { value: purchaseValue, currency: 'NGN', transaction_id: ref })
       }
       saveCart([])
       localStorage.removeItem('bloomfield-checkout-draft')
@@ -2896,5 +2897,13 @@ document.addEventListener('click', (event) => {
 document.addEventListener('click', (event) => {
   if (event.target.closest('[data-cookie-settings]')) window.BloomfieldConsent?.openSettings()
 })
+// Google Ads contact conversions: WhatsApp and phone links (consent-gated inside adsConversion).
+document.addEventListener('click', (event) => {
+  const link = event.target.closest?.('a[href]')
+  if (!link) return
+  const href = link.getAttribute('href') || ''
+  if (/^https:\/\/(wa\.me|api\.whatsapp\.com)\//.test(href)) window.BloomfieldConsent?.adsConversion('whatsapp')
+  else if (href.startsWith('tel:')) window.BloomfieldConsent?.adsConversion('phone')
+}, true)
 migrateLegacyHashRoute()
 renderApp()

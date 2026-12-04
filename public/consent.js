@@ -14,7 +14,7 @@
   // send_to: 'AW-18613583436/<LABEL>'. An empty label means that conversion isn't sent.
   // https://support.google.com/google-ads/answer/12216226
   var GOOGLE_ADS_ID = 'AW-18613583436'
-  var GOOGLE_ADS_LABELS = { purchase: '', whatsapp: '', phone: '' }
+  var GOOGLE_ADS_LABELS = { purchase: 'Lm9-CInTusUdEMz80qtF', whatsapp: '', phone: '' } // purchase = "Website Purchase" (Primary)
   var googleReady = false
 
   // Raw pushes (not window.gtag, which is analytics-only) so Google Ads can run with Marketing consent even

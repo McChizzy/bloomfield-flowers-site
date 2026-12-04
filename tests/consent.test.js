@@ -600,15 +600,11 @@ test('Google Ads conversions need Marketing consent and a configured label', () 
   analyticsOnly.consent.adsConversion('purchase', { value: 25000, currency: 'NGN', transaction_id: 'BF_1' })
   assert.equal(calls(analyticsOnly, 'gtag').some(entry => entry[1] === 'conversion'), false)
 
-  // Labels ship empty until copied from Google Ads, so even with Marketing consent nothing is sent yet.
-  const all = runtime({ record: record(true, true) })
-  for (const name of ['purchase', 'whatsapp', 'phone', 'unknown', 'toString']) all.consent.adsConversion(name, { value: 1 })
-  assert.equal(calls(all, 'gtag').some(entry => entry[1] === 'conversion'), false)
-
-  // With a label configured, the documented event snippet shape is sent to the Ads tag.
-  const labelled = runtime({ record: record(false, true), sourceTransform: code => code.replace("purchase: ''", "purchase: 'TESTLABEL'") })
-  labelled.consent.adsConversion('purchase', { value: 25000, currency: 'NGN', transaction_id: 'BF_1' })
-  assert.deepEqual(calls(labelled, 'gtag').filter(entry => entry[0] === 'event'), [
-    ['event', 'conversion', { send_to: 'AW-18613583436/TESTLABEL', value: 25000, currency: 'NGN', transaction_id: 'BF_1' }]
+  // Purchase has its "Website Purchase" label; WhatsApp and phone have none yet, so they send nothing.
+  const marketing = runtime({ record: record(false, true) })
+  for (const name of ['whatsapp', 'phone', 'unknown', 'toString']) marketing.consent.adsConversion(name, { value: 1 })
+  marketing.consent.adsConversion('purchase', { value: 25000, currency: 'NGN', transaction_id: 'BF_1' })
+  assert.deepEqual(calls(marketing, 'gtag').filter(entry => entry[0] === 'event'), [
+    ['event', 'conversion', { send_to: 'AW-18613583436/Lm9-CInTusUdEMz80qtF', value: 25000, currency: 'NGN', transaction_id: 'BF_1' }]
   ])
 })

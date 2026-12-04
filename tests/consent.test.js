@@ -12,7 +12,23 @@ const analyticsSources = [
   'https://www.clarity.ms/tag/z0djfw94yh',
   '/_vercel/insights/script.js'
 ]
-const marketingSource = 'https://connect.facebook.net/en_US/fbevents.js'
+const marketingSources = [
+  'https://connect.facebook.net/en_US/fbevents.js',
+  'https://www.googletagmanager.com/gtag/js?id=AW-18613583436'
+]
+// First Google queue entries once any category is granted: consent mode defaults to denied, then the start time.
+const googleDefaults = [
+  ['consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' }],
+  ['js', new Date(now).toISOString()]
+]
+const analyticsGoogleCalls = [
+  ['consent', 'update', { analytics_storage: 'granted' }],
+  ['config', 'G-DVYDV8VK98', { send_page_view: false, currency: 'NGN', allow_google_signals: false, allow_ad_personalization_signals: false }]
+]
+const marketingGoogleCalls = [
+  ['consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted' }],
+  ['config', 'AW-18613583436']
+]
 const trackingGlobals = ['gtag', 'dataLayer', 'clarity', 'va', 'vaq', 'fbq', '_fbq']
 
 function record(analytics, marketing, updatedAt = now) {
@@ -188,7 +204,7 @@ function assertCategories(browser, analytics, marketing) {
   assert.equal(browser.consent.allows('marketing'), marketing)
   assert.equal(browser.consent.allows('essential'), false)
   assert.equal(browser.consent.allows('version'), false)
-  const expected = [...(analytics ? analyticsSources : []), ...(marketing ? [marketingSource] : [])]
+  const expected = [...(analytics ? analyticsSources : []), ...(marketing ? marketingSources : [])]
   assert.deepEqual(browser.scripts.map(script => script.src), expected)
   for (const script of browser.scripts) {
     assert.equal(script.async, true)
@@ -198,17 +214,15 @@ function assertCategories(browser, analytics, marketing) {
     assert.equal(typeof browser.window[name], analytics ? 'function' : 'undefined', name)
   }
   assert.equal(typeof browser.window.fbq, marketing ? 'function' : 'undefined')
-  if (!analytics) {
-    assert.equal(browser.window.dataLayer, undefined)
-    assert.equal(browser.window.vaq, undefined)
+  if (!analytics && !marketing) assert.equal(browser.window.dataLayer, undefined)
+  if (!analytics) assert.equal(browser.window.vaq, undefined)
+  const googleStart = [...googleDefaults, ...(analytics ? analyticsGoogleCalls : []), ...(marketing ? marketingGoogleCalls : [])]
+  // Events (page views, custom events) can sit between set-up calls when categories are granted at different times.
+  if (analytics || marketing) {
+    assert.deepEqual(calls(browser, 'gtag').filter(entry => entry[0] !== 'event').slice(0, googleStart.length), googleStart)
   }
   if (!marketing) assert.equal(browser.window._fbq, undefined)
   if (analytics) {
-    assert.deepEqual(calls(browser, 'gtag').slice(0, 3), [
-      ['consent', 'default', { analytics_storage: 'granted', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' }],
-      ['js', new Date(now).toISOString()],
-      ['config', 'G-DVYDV8VK98', { send_page_view: false, currency: 'NGN', allow_google_signals: false, allow_ad_personalization_signals: false }]
-    ])
     assert.deepEqual(calls(browser, 'clarity'), [['consentv2', { analytics_Storage: 'granted', ad_Storage: 'denied' }]])
     assert.equal(browser.scripts.find(script => script.src === analyticsSources[2]).attributes['data-disable-auto-track'], '1')
   }
@@ -500,8 +514,9 @@ test('cross-tab updates ignore unrelated keys and start newly granted categories
   assert.deepEqual(browser.storageWrites, Array.from({ length: 3 }, () => [storageKey + '-check', '1']))
 })
 
-const analyticsCookies = ['_ga', '_ga_DVYDV8VK98', '_gid', '_gat', '_gat_gtag_test', '_gcl_au', '_clck', '_clsk']
-const marketingCookies = ['_fbp', '_fbc']
+// _gcl_* are Google Ads click cookies, so they belong to Marketing.
+const analyticsCookies = ['_ga', '_ga_DVYDV8VK98', '_gid', '_gat', '_gat_gtag_test', '_clck', '_clsk']
+const marketingCookies = ['_fbp', '_fbc', '_gcl_au']
 const essentialCookies = ['cart', 'basket', 'checkout', 'session', 'bloomfield-cart', '_garden', '_fbp_custom', '_clck_custom']
 const allCookies = Object.fromEntries([...analyticsCookies, ...marketingCookies, ...essentialCookies].map(name => [name, 'keep-value']))
 
@@ -573,4 +588,19 @@ test('deferred DOM mounting does not track before consent and mounts controls on
   assertCategories(browser, true, false)
   assert.equal(browser.mounted[0].querySelector('dialog').open, false)
   assert.equal(pageviews(browser).length, 1)
+})
+
+test('Google Ads conversions need Marketing consent and a configured label', () => {
+  const denied = runtime()
+  denied.consent.adsConversion('purchase', { value: 25000, currency: 'NGN', transaction_id: 'BF_1' })
+  assertDenied(denied)
+
+  const analyticsOnly = runtime({ record: record(true, false) })
+  analyticsOnly.consent.adsConversion('purchase', { value: 25000, currency: 'NGN', transaction_id: 'BF_1' })
+  assert.equal(calls(analyticsOnly, 'gtag').some(entry => entry[1] === 'conversion'), false)
+
+  // Labels ship empty until copied from Google Ads, so even with Marketing consent nothing is sent yet.
+  const all = runtime({ record: record(true, true) })
+  for (const name of ['purchase', 'whatsapp', 'phone', 'unknown']) all.consent.adsConversion(name, { value: 1 })
+  assert.equal(calls(all, 'gtag').some(entry => entry[1] === 'conversion'), false)
 })

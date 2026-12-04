@@ -13,15 +13,20 @@
   // Tag setup > event snippet: send_to 'AW-18613583436/<LABEL>'. An empty label means that conversion isn't sent.
   var GOOGLE_ADS_ID = 'AW-18613583436'
   var GOOGLE_ADS_LABELS = { purchase: '', whatsapp: '', phone: '' }
-  var googleTagLoaded = false
+  var googleReady = false
 
-  // Google consent mode: everything denied until the visitor chooses. Raw pushes (not window.gtag, which is
-  // analytics-only) so Google Ads can run with Marketing consent even when Analytics is declined.
-  window.dataLayer = window.dataLayer || []
+  // Raw pushes (not window.gtag, which is analytics-only) so Google Ads can run with Marketing consent even
+  // when Analytics is declined. Nothing Google-related exists until a category is granted; the first grant
+  // creates the queue with consent mode defaulted to denied, then each category updates only its own signals.
   function gtagRaw() { window.dataLayer.push(arguments) }
-  gtagRaw('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' })
+  function googleInit() {
+    if (googleReady) return
+    googleReady = true
+    window.dataLayer = window.dataLayer || []
+    gtagRaw('consent', 'default', { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' })
+    gtagRaw('js', new Date())
+  }
   function loadGoogleTag(id) {
-    if (!googleTagLoaded) { googleTagLoaded = true; gtagRaw('js', new Date()) }
     script('https://www.googletagmanager.com/gtag/js?id=' + id)
   }
 
@@ -62,6 +67,7 @@
   function startAnalytics() {
     if (!allows('analytics') || started.analytics) return
     started.analytics = true
+    googleInit()
     window.gtag = function () { if (allows('analytics')) window.dataLayer.push(arguments) }
     gtagRaw('consent', 'update', { analytics_storage: 'granted' })
     loadGoogleTag('G-DVYDV8VK98')
@@ -94,6 +100,7 @@
     pixel('init', '1355020789892085')
     script('https://connect.facebook.net/en_US/fbevents.js')
     // Google Ads conversion measurement only; ad personalisation (remarketing) stays off.
+    googleInit()
     gtagRaw('consent', 'update', { ad_storage: 'granted', ad_user_data: 'granted' })
     loadGoogleTag(GOOGLE_ADS_ID)
     gtagRaw('config', GOOGLE_ADS_ID)
@@ -139,7 +146,7 @@
     var domains = ['', location.hostname]
     while (parts.length > 1) { domains.push('.' + parts.join('.')); parts.shift() }
     names.filter(function (name) {
-      return (analytics && /^(_ga(?:_|$)|_gid$|_gat|_gcl_|_clck$|_clsk$)/.test(name)) ||
+      return (analytics && /^(_ga(?:_|$)|_gid$|_gat|_clck$|_clsk$)/.test(name)) ||
         (marketing && /^(_fbp$|_fbc$|_gcl_)/.test(name))
     }).forEach(function (name) {
       domains.forEach(function (domain) {

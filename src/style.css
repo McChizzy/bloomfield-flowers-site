@@ -3494,3 +3494,9 @@ a.hero-highlight-link:hover { border-color: var(--primary); background: #fff; }
 
 /* Delivery page anchors (#same-day, #delivery-areas) land below the sticky header */
 .info-card[id] { scroll-margin-top: 140px; }
+
+.follow-section-links {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+}

@@ -12,6 +12,10 @@ const SITE_URL = 'https://bloomfieldflowers.ng'
 const primaryLogo = '/images/bff logo-p.webp'
 const instagramHandle = 'bloomfieldflowers_'
 const instagramUrl = 'https://www.instagram.com/bloomfieldflowers_/'
+const tiktokHandle = 'bloomfieldflowers_'
+const tiktokUrl = 'https://www.tiktok.com/@bloomfieldflowers_'
+const xHandle = 'Bloomflowers_ng'
+const xUrl = 'https://x.com/Bloomflowers_ng'
 const emailAddress = 'houseofbloomfield@gmail.com'
 const phoneNumber = '+234 701 120 3325'
 const whatsappUrl = 'https://wa.me/2347011203325'
@@ -24,6 +28,10 @@ const whatsappMessageUrl = (text) => `${whatsappUrl}?text=${encodeURIComponent(t
 const businessHours = 'Open 24 hours'
 const igIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4.5"/><circle cx="17.5" cy="6.5" r="0.5" fill="currentColor" stroke="none"/></svg>`
 const waIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/></svg>`
+const tiktokIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5 2.59 2.59 0 0 1-2.59-2.59 2.6 2.6 0 0 1 3.37-2.48V9.66a5.73 5.73 0 0 0-.78-.05A5.67 5.67 0 0 0 4.2 15.28 5.67 5.67 0 0 0 9.87 21a5.67 5.67 0 0 0 5.67-5.67V9.01a7.33 7.33 0 0 0 4.28 1.37V7.29a4.28 4.28 0 0 1-3.22-1.47z"/></svg>`
+const xIcon = `<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64z"/></svg>`
+const socialFollowButtons = () => `<a class="social-btn" href="${tiktokUrl}" target="_blank" rel="noreferrer">${tiktokIcon} TikTok @${tiktokHandle}</a>
+              <a class="social-btn" href="${xUrl}" target="_blank" rel="noreferrer">${xIcon} X @${xHandle}</a>`
 const emailIcon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 01-2.06 0L2 7"/></svg>`
 const deliveryCities = ['Lagos', 'Abuja', 'Port Harcourt']
 const serviceCitiesText = 'Lagos, Abuja, and Port Harcourt'
@@ -1123,6 +1131,7 @@ function shell(content, route = '') {
               ${instagramActive ? `<a class="social-btn" href="${instagramUrl}" target="_blank" rel="noreferrer">${igIcon} @${instagramHandle}</a>` : ''}
               <a class="social-btn" href="${whatsappUrl}" target="_blank" rel="noreferrer">${waIcon} WhatsApp us</a>
               <a class="social-btn" href="mailto:${emailAddress}">${emailIcon} ${emailAddress}</a>
+              ${socialFollowButtons()}
             </div>
           </div>
         </div>
@@ -1263,7 +1272,16 @@ function homePage() {
         <div class="ig-feed-footer">
           <a class="btn btn-secondary" href="${instagramUrl}" target="_blank" rel="noreferrer">${igIcon} Follow @${instagramHandle}</a>
         </div>
-      </section>` : ''}
+      </section>` : `<section class="section container follow-section" id="follow-section">
+        <div class="section-heading section-heading-centered">
+          <p class="eyebrow">Follow Bloomfield</p>
+          <h2>See our latest bouquets</h2>
+          <p>New arrangements, deliveries and behind-the-scenes, on TikTok and X.</p>
+        </div>
+        <div class="social-btn-group follow-section-links">
+          ${socialFollowButtons()}
+        </div>
+      </section>`}
 
       <section class="section container cta-band cta-band-polished section-tight-bottom">
         <div>
@@ -1751,6 +1769,7 @@ function contactPage() {
             <a class="social-btn" href="mailto:${emailAddress}">${emailIcon} ${emailAddress}</a>
             ${instagramActive ? `<a class="social-btn" href="${instagramUrl}" target="_blank" rel="noreferrer">${igIcon} @${instagramHandle}</a>` : ''}
             <a class="social-btn" href="${whatsappUrl}" target="_blank" rel="noreferrer">${waIcon} ${phoneNumber}</a>
+            ${socialFollowButtons()}
           </div>
           <p class="contact-hours"><strong>Business Hours:</strong> ${businessHours}</p>
         </div>
@@ -1997,6 +2016,8 @@ function termsPage() {
         ${instagramActive ? `<li>Instagram: <a href="${instagramUrl}" target="_blank" rel="noreferrer">@bloomfieldflowers_</a></li>` : ''}
         <li>Email: <a href="mailto:${emailAddress}">${emailAddress}</a></li>
         <li>WhatsApp: <a href="${whatsappUrl}" target="_blank" rel="noreferrer">${phoneNumber}</a></li>
+        <li>TikTok: <a href="${tiktokUrl}" target="_blank" rel="noreferrer">@${tiktokHandle}</a></li>
+        <li>X: <a href="${xUrl}" target="_blank" rel="noreferrer">@${xHandle}</a></li>
       </ul>
 
       <p class="legal-updated">Last updated: June 2025</p>
@@ -2058,6 +2079,8 @@ function privacyPage() {
       <ul>
         <li>Email: <a href="mailto:${emailAddress}">${emailAddress}</a></li>
         <li>WhatsApp: <a href="${whatsappUrl}" target="_blank" rel="noreferrer">${phoneNumber}</a></li>
+        <li>TikTok: <a href="${tiktokUrl}" target="_blank" rel="noreferrer">@${tiktokHandle}</a></li>
+        <li>X: <a href="${xUrl}" target="_blank" rel="noreferrer">@${xHandle}</a></li>
       </ul>
 
       <p class="legal-updated">Cookie and tracking information updated: 18 November 2026</p>

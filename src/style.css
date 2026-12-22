@@ -4047,8 +4047,7 @@ a.hero-highlight-link:hover { border-color: var(--primary); background: #fff; }
   background: #fff;
 }
 
-/* Petals: slender plum chrysanthemum petals like Queen of Hearts', see-through, few and slow, so they are
-   barely there unless you look. 2D sway only, no flipping. */
+/* Petals: the original soft pink petals (restored 22 Dec at Chizzy's request). */
 .stage-petals {
   position: absolute;
   inset: 0;
@@ -4059,26 +4058,32 @@ a.hero-highlight-link:hover { border-color: var(--primary); background: #fff; }
 
 .stage-petal {
   position: absolute;
-  top: -40px;
+  top: -8%;
   opacity: 0;
 }
 
 .stage-petal i {
   display: block;
-  width: 7px;
+  width: 14px;
   height: 18px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 30'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239a4a72'/%3E%3Cstop offset='.55' stop-color='%23722251'/%3E%3Cstop offset='1' stop-color='%235b0f33'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M6 0C9.6 4 10.6 14 9.1 22 8.2 27 7 30 6 30S3.8 27 2.9 22C1.4 14 2.4 4 6 0z' fill='url(%23g)'/%3E%3Cpath d='M6 3v24' stroke='%23ffffff' stroke-opacity='.14' stroke-width='.6'/%3E%3C/svg%3E") center / contain no-repeat;
+  border-radius: 80% 0 80% 0;
+  background: linear-gradient(135deg, #f8c9d6, #e98aa5);
+  box-shadow: 0 2px 6px rgba(110, 53, 86, 0.18);
 }
 
-.stage-petal-1 { left: 18%; }
-.stage-petal-2 { left: 47%; }
-.stage-petal-2 i { width: 6px; height: 15px; }
-.stage-petal-3 { left: 72%; }
-.stage-petal-3 i { width: 8px; height: 20px; }
-.stage-petal-4 { left: 33%; }
-.stage-petal-4 i { width: 5px; height: 13px; }
-.stage-petal-5,
-.stage-petal-6 { display: none; }
+.stage-petal-1 { left: 12%; }
+.stage-petal-2 { left: 28%; }
+.stage-petal-2 i { width: 10px; height: 13px; }
+.stage-petal-3 { left: 44%; }
+.stage-petal-4 { left: 60%; }
+.stage-petal-4 i { width: 11px; height: 14px; background: linear-gradient(135deg, #fff1f4, #f3b6c6); }
+.stage-petal-5 { left: 74%; }
+.stage-petal-6 { left: 86%; }
+.stage-petal-6 i { width: 9px; height: 12px; }
+.stage-petal-7 { left: 20%; }
+.stage-petal-7 i { width: 12px; height: 15px; background: linear-gradient(135deg, #fff1f4, #f3b6c6); }
+.stage-petal-8 { left: 52%; }
+.stage-petal-8 i { width: 9px; height: 11px; }
 
 @media (prefers-reduced-motion: no-preference) {
   .stage-slide.is-active img {
@@ -4086,17 +4091,15 @@ a.hero-highlight-link:hover { border-color: var(--primary); background: #fff; }
   }
 
   .stage-petal {
-    animation: petal-drift 22s linear infinite;
+    animation: petal-fall 11s linear infinite;
   }
-  .stage-petal i {
-    animation: petal-sway 6.5s ease-in-out infinite alternate;
-  }
-  .stage-petal-1 { animation-delay: -3s; }
-  .stage-petal-2 { animation-delay: -12s; animation-duration: 25s; }
-  .stage-petal-2 i { animation-duration: 7.5s; }
-  .stage-petal-3 { animation-delay: -18s; animation-duration: 24s; }
-  .stage-petal-3 i { animation-duration: 5.8s; }
-  .stage-petal-4 { animation-delay: -7s; animation-duration: 27s; }
+  .stage-petal-2 { animation-delay: 2.2s; animation-duration: 13s; }
+  .stage-petal-3 { animation-delay: 4.5s; }
+  .stage-petal-4 { animation-delay: 1.1s; animation-duration: 12s; }
+  .stage-petal-5 { animation-delay: 6.3s; }
+  .stage-petal-6 { animation-delay: 3.4s; animation-duration: 14s; }
+  .stage-petal-7 { animation-delay: 8.1s; animation-duration: 12.5s; }
+  .stage-petal-8 { animation-delay: 5.6s; animation-duration: 10s; }
 }
 
 @keyframes stage-zoom {
@@ -4104,18 +4107,11 @@ a.hero-highlight-link:hover { border-color: var(--primary); background: #fff; }
   to { transform: scale(1.09); }
 }
 
-@keyframes petal-drift {
-  0%   { opacity: 0; transform: translate(0, 0); }
-  10%  { opacity: 0.5; }
-  30%  { transform: translate(14px, 200px); }
-  60%  { transform: translate(-8px, 400px); }
-  88%  { opacity: 0.45; }
-  100% { opacity: 0; transform: translate(10px, 660px); }
-}
-
-@keyframes petal-sway {
-  from { transform: rotate(-28deg); }
-  to { transform: rotate(22deg); }
+@keyframes petal-fall {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0deg); }
+  10% { opacity: 0.85; }
+  85% { opacity: 0.75; }
+  100% { opacity: 0; transform: translate(-40px, 560px) rotate(320deg); }
 }
 
 @media (max-width: 960px) {
@@ -4137,7 +4133,9 @@ a.hero-highlight-link:hover { border-color: var(--primary); background: #fff; }
     padding: 0.45rem 0.85rem;
     font-size: 0.9rem;
   }
-  .stage-petal-4 {
+  .stage-petal-6,
+  .stage-petal-7,
+  .stage-petal-8 {
     display: none;
   }
 }

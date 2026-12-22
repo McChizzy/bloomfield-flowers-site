@@ -440,7 +440,7 @@ function heroStage() {
   if (!slides.length) {
     return `<div class="hero-photo-wrap"><img src="${heroScene.bouquetImage}" alt="${heroScene.alt}" loading="eager" fetchpriority="high" decoding="async" width="569" height="549"></div>`
   }
-  const petals = Array.from({ length: 6 }, (_, i) => `<span class="stage-petal stage-petal-${i + 1}"><i></i></span>`).join('')
+  const petals = Array.from({ length: 8 }, (_, i) => `<span class="stage-petal stage-petal-${i + 1}"><i></i></span>`).join('')
   return `
     <div class="hero-stage" data-stage>
       <div class="stage-frame">

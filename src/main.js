@@ -518,6 +518,36 @@ function heroStage() {
   `
 }
 
+// Second hero style to compare on previews: the cut-out signature bouquet floats over giant words that slide behind
+// it (2026 "kinetic type" sites). Preview with ?hero=type, back to the slideshow with ?hero=slides.
+function heroVariant() {
+  let choice = new URLSearchParams(location.search).get('hero')
+  try {
+    if (choice) sessionStorage.setItem('bloomfield-hero-preview', choice)
+    else choice = sessionStorage.getItem('bloomfield-hero-preview')
+  } catch { /* storage unavailable */ }
+  return choice === 'type' ? 'type' : 'slides'
+}
+
+function heroKinetic() {
+  const row = (words) => Array.from({ length: 4 }, () => `<span>${words}</span>`).join('')
+  return `
+    <div class="hero-kinetic" aria-hidden="false">
+      <div class="hero-kinetic-words" aria-hidden="true">
+        <div class="hero-kinetic-row hero-kinetic-row-1"><div class="hero-kinetic-track">${row('Say it with flowers <em>✿</em>')}</div></div>
+        <div class="hero-kinetic-row hero-kinetic-row-2"><div class="hero-kinetic-track">${row('Lagos · Abuja · Port Harcourt <em>✿</em>')}</div></div>
+        <div class="hero-kinetic-row hero-kinetic-row-3"><div class="hero-kinetic-track">${row('Just because <em>✿</em> Birthdays <em>✿</em> Love <em>✿</em>')}</div></div>
+      </div>
+      <img class="hero-kinetic-bouquet" src="${heroScene.bouquetImage}" alt="${heroScene.alt}" loading="eager" fetchpriority="high" decoding="async" width="569" height="549">
+      <a class="hero-caption hero-kinetic-caption is-active" href="/shop">
+        <span class="hero-caption-name">Hand-tied, gift-ready</span>
+        <span class="hero-caption-price">from ₦45,000</span>
+        <span class="hero-caption-arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  `
+}
+
 function budgetRow() {
   return `
     <section class="section container budget-section section-tight-top" aria-labelledby="budget-title">
@@ -995,6 +1025,12 @@ function addToCart(productId, addOns = [], qty = 1) {
   }
   saveCart(cart)
   renderApp()
+  // Micro-interaction: the cart count pops when something is added
+  document.querySelectorAll('.cart-badge').forEach((badge) => {
+    badge.classList.remove('is-bumped')
+    void badge.offsetWidth
+    badge.classList.add('is-bumped')
+  })
   showAddedToCartModal(product)
   trackPixelEvent('AddToCart', {
     content_ids: [product.id],
@@ -1343,7 +1379,7 @@ function homePage() {
               ${heroHighlights.map((item) => `<a class="hero-highlight-pill hero-highlight-pill-trust hero-highlight-link" href="${item.href}">${item.label}<span aria-hidden="true">›</span></a>`).join('')}
             </div>
           </div>
-          ${heroStage()}
+          ${heroVariant() === 'type' ? heroKinetic() : heroStage()}
         </div>
       </section>
 

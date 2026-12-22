@@ -4088,3 +4088,132 @@ a.hero-highlight-link:hover { border-color: var(--primary); background: #fff; }
     font-size: 0.92rem;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   Hero style B (?hero=type): giant words slide behind a floating cut-out bouquet
+   --------------------------------------------------------------------------- */
+.hero-kinetic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 520px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background:
+    radial-gradient(60% 55% at 50% 52%, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(160deg, #fbe7ee 0%, #f6dbe4 55%, #fcefe3 100%);
+}
+
+.hero-kinetic-words {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  gap: 0.2rem;
+  pointer-events: none;
+}
+
+.hero-kinetic-row {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.hero-kinetic-track {
+  display: inline-flex;
+  width: max-content;
+}
+
+.hero-kinetic-track span {
+  padding-right: 2.2rem;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(3.4rem, 7.5vw, 6.6rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.hero-kinetic-track em {
+  font-style: normal;
+  color: var(--pop);
+}
+
+.hero-kinetic-row-1 .hero-kinetic-track span { color: var(--primary-dark); }
+.hero-kinetic-row-2 .hero-kinetic-track span {
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgba(110, 53, 86, 0.55);
+}
+.hero-kinetic-row-3 .hero-kinetic-track span { color: rgba(143, 76, 115, 0.85); }
+
+.hero-kinetic-bouquet {
+  position: relative;
+  z-index: 2;
+  width: min(78%, 430px);
+  height: auto;
+  filter: drop-shadow(0 30px 40px rgba(110, 53, 86, 0.28));
+}
+
+.hero-kinetic-caption {
+  position: absolute;
+  bottom: 1.1rem;
+  left: 0;
+  right: 0;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  margin-inline: auto;
+  translate: none;
+  z-index: 3;
+  opacity: 1;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-kinetic-row-1 .hero-kinetic-track { animation: kinetic-left 38s linear infinite; }
+  .hero-kinetic-row-2 .hero-kinetic-track { animation: kinetic-right 46s linear infinite; }
+  .hero-kinetic-row-3 .hero-kinetic-track { animation: kinetic-left 42s linear infinite; }
+  .hero-kinetic-bouquet { animation: kinetic-float 6s ease-in-out infinite; }
+}
+
+@keyframes kinetic-left {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes kinetic-right {
+  from { transform: translateX(-50%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes kinetic-float {
+  0%, 100% { transform: translateY(0) rotate(-1deg); }
+  50% { transform: translateY(-14px) rotate(1.2deg); }
+}
+
+@media (max-width: 760px) {
+  .hero-kinetic {
+    order: -1;
+    min-height: 380px;
+  }
+  .hero-kinetic-track span {
+    font-size: clamp(2.6rem, 13vw, 3.6rem);
+  }
+  .hero-kinetic-bouquet {
+    width: min(74%, 300px);
+  }
+}
+
+/* Micro-interaction: cart count pops when something is added */
+.cart-badge.is-bumped {
+  animation: badge-pop 0.6s var(--spring);
+}
+
+@keyframes badge-pop {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.45); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cart-badge.is-bumped { animation: none; }
+}

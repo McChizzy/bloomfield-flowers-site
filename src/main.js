@@ -125,15 +125,117 @@ function promoBanner(variant = 'home') {
   `
 }
 
+// Festive season: a festive ticker and a festive card on the home and shop pages. No discount, just the season.
+// It switches itself on and off by date (Nigeria time). A paid campaign above (promoCampaign) always wins.
+// Add ?season=christmas, ?season=newyear or ?season=off to any URL to preview.
+// Delivery days confirmed by Chizzy on 13 Dec 2026: 24, 25 and 31 December and 1 January.
+const festiveSeason = {
+  christmas: {
+    from: '2026-12-01T00:00:00+01:00',
+    until: '2026-12-26T00:00:00+01:00',
+    label: 'Christmas',
+    kicker: `Christmas delivery · ${serviceCitiesShortText}`,
+    title: 'Still looking for <span>her</span> Christmas gift?',
+    body: 'Skip the guesswork. Send a bouquet she will photograph, post and remember long after the wrapping paper is gone.',
+    chips: ['🎄 Delivering 24 &amp; 25 December', '🥂 31 December &amp; 1 January too', '💌 Add a card message at checkout'],
+    cta: 'Shop Christmas bouquets',
+    secondary: { label: 'Red &amp; white for Christmas', href: '/product/scarlet-and-snow' },
+    image: '/images/scarlet_and_snow.webp',
+    alt: 'Scarlet and Snow: a large bouquet of red and white roses with gypsophila',
+    ticker: [
+      `🎄 Christmas flowers delivered in ${serviceCitiesShortText}`,
+      '🎁 We deliver on Christmas Eve &amp; Christmas Day',
+      '❤️ Still looking for her Christmas gift? Say it with flowers',
+      '✨ Same-day delivery for confirmed orders placed before 2pm',
+      '🥂 Delivering on New Year&#39;s Eve &amp; New Year&#39;s Day too',
+      '💌 Add a card message to any bouquet at checkout',
+    ],
+  },
+  newyear: {
+    from: '2026-12-26T00:00:00+01:00',
+    until: '2027-01-02T00:00:00+01:00',
+    label: 'New Year',
+    kicker: `New Year delivery · ${serviceCitiesShortText}`,
+    title: 'Start <span>her</span> new year with flowers',
+    body: 'Ring in 2027 with a bouquet for the people who made this year special.',
+    chips: ['🥂 Delivering 31 December &amp; 1 January', '💌 Add a card message at checkout', '🎁 Gift-ready wrapping on every order'],
+    cta: 'Shop New Year bouquets',
+    secondary: { label: 'See our grandest bouquets', href: '/product/spray-roses-large-150' },
+    image: '/images/products/queen-of-hearts/queen-of-hearts-03.webp',
+    alt: 'Queen of Hearts: red roses and burgundy chrysanthemums in a black wrap',
+    ticker: [
+      '🥂 Happy New Year from Bloomfield Flowers',
+      `✨ New Year flowers delivered in ${serviceCitiesShortText}`,
+      '🎆 We deliver on New Year&#39;s Eve &amp; New Year&#39;s Day',
+      '💐 Start someone&#39;s year with flowers',
+      '✨ Same-day delivery for confirmed orders placed before 2pm',
+      '💌 Add a card message to any bouquet at checkout',
+    ],
+  },
+}
+
+function festivePhase() {
+  let override = new URLSearchParams(location.search).get('season')
+  try {
+    if (override) sessionStorage.setItem('bloomfield-season-preview', override)
+    else override = sessionStorage.getItem('bloomfield-season-preview')
+  } catch { /* storage unavailable */ }
+  if (override === 'off') return null
+  if (override && festiveSeason[override]) return override
+  const now = Date.now()
+  return Object.keys(festiveSeason).find((key) => now >= Date.parse(festiveSeason[key].from) && now < Date.parse(festiveSeason[key].until)) || null
+}
+
+function festiveBanner(variant = 'home') {
+  if (promoCampaignPhase()) return ''
+  const phase = festivePhase()
+  if (!phase) return ''
+  const season = festiveSeason[phase]
+  const sparkles = Array.from({ length: 7 }, (_, i) => `<span class="festive-sparkle festive-sparkle-${i + 1}"></span>`).join('')
+  return `
+    <section class="festive-banner festive-banner-${variant} festive-${phase}"${variant === 'home' ? ' id="festive-card"' : ''} aria-label="${season.label} delivery">
+      <div class="container festive-banner-inner">
+        <div class="festive-banner-photo">
+          <img src="${season.image}" alt="${season.alt}" loading="${variant === 'home' ? 'eager' : 'lazy'}" decoding="async">
+          <span class="festive-ribbon" aria-hidden="true">${season.label}</span>
+        </div>
+        <div class="festive-banner-copy">
+          <div class="festive-sparkles" aria-hidden="true">${sparkles}</div>
+          <p class="festive-kicker">${season.kicker}</p>
+          <h2>${season.title}</h2>
+          ${variant === 'home' ? `<p class="festive-body">${season.body}</p>` : ''}
+          <ul class="festive-chips">${season.chips.map((chip) => `<li>${chip}</li>`).join('')}</ul>
+          <div class="festive-actions">
+            ${variant === 'home' ? `<a class="btn festive-btn" href="/shop">${season.cta}</a>` : ''}
+            <a class="festive-link" href="${season.secondary.href}">${season.secondary.label} →</a>
+          </div>
+          ${variant === 'home' ? '<p class="festive-note">Same-day delivery for confirmed orders placed before 2pm.</p>' : ''}
+        </div>
+      </div>
+    </section>
+  `
+}
+
+function festiveHeroPill() {
+  if (promoCampaignPhase()) return ''
+  const phase = festivePhase()
+  if (!phase) return ''
+  const text = phase === 'christmas' ? '🎄 Delivering 24 &amp; 25 December' : '🥂 Delivering 31 Dec &amp; 1 Jan'
+  return `<a class="festive-hero-pill" href="#festive-card">${text}<span aria-hidden="true">→</span></a>`
+}
+
 function promoTicker() {
   const phase = promoCampaignPhase()
-  const items = phase ? promoCampaign[phase] : promoTickerItems
-  const tickerItems = [...items, ...items, ...(phase ? items : [])]
+  const festive = phase ? null : festivePhase()
+  const items = phase ? promoCampaign[phase] : festive ? festiveSeason[festive].ticker : promoTickerItems
+  const tickerItems = [...items, ...items, ...(phase || festive ? items : [])]
     .map((item) => `<span class="promo-ticker-item">${item}</span>`)
     .join('')
+  const tickerClass = phase ? ' promo-ticker-campaign' : festive ? ' promo-ticker-festive' : ''
+  const tickerLabel = phase ? `${promoCampaign.name} offer` : festive ? `${festiveSeason[festive].label} delivery` : 'Bloomfield Flowers highlights'
 
   return `
-    <div class="promo-ticker${phase ? ' promo-ticker-campaign' : ''}" aria-label="${phase ? `${promoCampaign.name} offer` : 'Bloomfield Flowers highlights'}">
+    <div class="promo-ticker${tickerClass}" aria-label="${tickerLabel}">
       <div class="promo-ticker-track">${tickerItems}</div>
     </div>
   `
@@ -1155,7 +1257,7 @@ function homePage() {
       <section class="hero-section hero-section-reimagined">
         <div class="container hero-reimagined-shell hero-reimagined-shell-final">
           <div class="hero-copy-panel hero-copy-panel-reimagined hero-copy-panel-final">
-            <p class="hero-mini-copy">${heroScene.eyebrow}</p>
+            ${festiveHeroPill() || `<p class="hero-mini-copy">${heroScene.eyebrow}</p>`}
             <h1>${heroScene.title.replace('meaningful', '<span class="pop-underline">meaningful</span>')}</h1>
             <p class="hero-copy">${heroScene.body}</p>
             <div class="hero-actions hero-actions-final">
@@ -1172,7 +1274,7 @@ function homePage() {
         </div>
       </section>
 
-      ${promoBanner('home')}
+      ${promoBanner('home') || festiveBanner('home')}
 
       <section class="section container showcase-section section-tight-top">
         <div class="section-heading section-heading-centered">
@@ -1312,7 +1414,7 @@ function shopPage() {
   const isFiltered = visible.length !== products.length
 
   return shell(`
-    ${promoBanner('shop')}
+    ${promoBanner('shop') || festiveBanner('shop')}
     <main class="section container">
       <div class="section-heading">
         <p class="eyebrow">Shop bouquets</p>

@@ -135,8 +135,8 @@ const festiveSeason = {
     until: '2026-12-26T00:00:00+01:00',
     label: 'Christmas',
     kicker: `Christmas delivery · ${serviceCitiesShortText}`,
-    title: 'Still looking for <span>her</span> Christmas gift?',
-    body: 'Skip the guesswork. Send a bouquet she will photograph, post and remember long after the wrapping paper is gone.',
+    title: 'Still looking for a <span>Christmas</span> gift?',
+    body: 'Skip the guesswork. Send a bouquet they will photograph, post and remember long after the wrapping paper is gone.',
     chips: ['🎄 Delivering 24 &amp; 25 December', '🥂 31 December &amp; 1 January too', '💌 Add a card message at checkout'],
     cta: 'Shop Christmas bouquets',
     secondary: { label: 'Red &amp; white for Christmas', href: '/product/scarlet-and-snow' },
@@ -147,7 +147,7 @@ const festiveSeason = {
       '✨ Season&#39;s greetings to you and yours',
       `🎄 Christmas flowers delivered in ${serviceCitiesShortText}`,
       '🎁 We deliver on Christmas Eve &amp; Christmas Day',
-      '❤️ Still looking for her Christmas gift? Say it with flowers',
+      '❤️ Still looking for a Christmas gift? Say it with flowers',
       '✨ Same-day delivery for confirmed orders placed before 2pm',
       '🥂 Delivering on New Year&#39;s Eve &amp; New Year&#39;s Day too',
       '💌 Add a card message to any bouquet at checkout',
@@ -158,7 +158,7 @@ const festiveSeason = {
     until: '2027-01-02T00:00:00+01:00',
     label: 'New Year',
     kicker: `New Year delivery · ${serviceCitiesShortText}`,
-    title: 'Start <span>her</span> new year with flowers',
+    title: 'Start <span>their</span> new year with flowers',
     body: 'Ring in 2027 with a bouquet for the people who made this year special.',
     chips: ['🥂 Delivering 31 December &amp; 1 January', '💌 Add a card message at checkout', '🎁 Gift-ready wrapping on every order'],
     cta: 'Shop New Year bouquets',
@@ -422,20 +422,20 @@ const heroScene = {
 // buttons all change with it). Mood lines come from each bouquet's real description.
 const heroSlides = [
   {
-    id: 'queen-of-hearts', cutout: 'queen-of-hearts', mood: 'Bold, dramatic and unmistakably romantic.',
-    theme: { bg: 'radial-gradient(120% 90% at 75% 40%, #8a2447 0%, #5a1230 45%, #3a0a1f 100%)', ink: '#fdf1f4', muted: 'rgba(253, 241, 244, 0.78)', accent: '#f3b3c6', btnBg: '#fdf1f4', btnInk: '#5a1230', petalA: '#b8325a', petalB: '#6e1f4a', glow: 'rgba(243, 179, 198, 0.35)' },
-  },
-  {
-    id: 'thirty-mixed-spray-roses', cutout: 'thirty-mixed-spray-roses', mood: 'Thirty spray roses in pink, red and white.',
-    theme: { bg: 'radial-gradient(120% 90% at 75% 40%, #fff3f6 0%, #f8d7e0 50%, #f1bccb 100%)', ink: '#5a1d3c', muted: 'rgba(90, 29, 60, 0.75)', accent: '#c2416b', btnBg: '#8f2f55', btnInk: '#fff', petalA: '#f4a6bb', petalB: '#d9416b', glow: 'rgba(255, 255, 255, 0.8)' },
+    id: 'stargirl-bouquet', cutout: 'stargirl-bouquet', mood: 'Playful, romantic and made to be noticed.',
+    theme: { bg: 'radial-gradient(120% 90% at 75% 40%, #fbf3fd 0%, #ecd7f3 50%, #d9b8e8 100%)', ink: '#4a2350', muted: 'rgba(74, 35, 80, 0.75)', accent: '#a0469a', btnBg: '#6e2f73', btnInk: '#fff', petalA: '#e8c6f0', petalB: '#b04fa8', glow: 'rgba(255, 255, 255, 0.75)' },
   },
   {
     id: 'ivory-ever-after', cutout: 'ivory-ever-after', mood: 'Graceful, fresh and quietly elegant.',
     theme: { bg: 'radial-gradient(120% 90% at 75% 40%, #ffffff 0%, #f8f2ea 50%, #ece1f0 100%)', ink: '#3d2f35', muted: 'rgba(61, 47, 53, 0.75)', accent: '#8f4c73', btnBg: '#8f4c73', btnInk: '#fff', petalA: '#ffffff', petalB: '#e6c9e8', glow: 'rgba(255, 255, 255, 0.9)' },
   },
   {
-    id: 'stargirl-bouquet', cutout: 'stargirl-bouquet', mood: 'Playful, romantic and made to be noticed.',
-    theme: { bg: 'radial-gradient(120% 90% at 75% 40%, #fbf3fd 0%, #ecd7f3 50%, #d9b8e8 100%)', ink: '#4a2350', muted: 'rgba(74, 35, 80, 0.75)', accent: '#a0469a', btnBg: '#6e2f73', btnInk: '#fff', petalA: '#e8c6f0', petalB: '#b04fa8', glow: 'rgba(255, 255, 255, 0.75)' },
+    id: 'queen-of-hearts', cutout: 'queen-of-hearts', mood: 'Bold, dramatic and unmistakably romantic.',
+    theme: { bg: 'radial-gradient(120% 90% at 75% 40%, #8a2447 0%, #5a1230 45%, #3a0a1f 100%)', ink: '#fdf1f4', muted: 'rgba(253, 241, 244, 0.78)', accent: '#f3b3c6', btnBg: '#fdf1f4', btnInk: '#5a1230', petalA: '#b8325a', petalB: '#6e1f4a', glow: 'rgba(243, 179, 198, 0.35)' },
+  },
+  {
+    id: 'thirty-mixed-spray-roses', cutout: 'thirty-mixed-spray-roses', mood: 'Thirty spray roses in pink, red and white.',
+    theme: { bg: 'radial-gradient(120% 90% at 75% 40%, #fff3f6 0%, #f8d7e0 50%, #f1bccb 100%)', ink: '#5a1d3c', muted: 'rgba(90, 29, 60, 0.75)', accent: '#c2416b', btnBg: '#8f2f55', btnInk: '#fff', petalA: '#f4a6bb', petalB: '#d9416b', glow: 'rgba(255, 255, 255, 0.8)' },
   },
 ]
 

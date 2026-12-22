@@ -415,12 +415,30 @@ const heroScene = {
 
 // Moving hero: real bouquet photos that cross-fade with a slow zoom. The first one is the page's main image, so it
 // loads straight away; the rest load after the page has finished loading. Each slide names the bouquet and links to it.
+// BLOOM-style hero: each bouquet is a cut-out floating in its own colour world (background, text, petals and
+// buttons all change with it). Mood lines come from each bouquet's real description.
 const heroSlides = [
-  { id: 'queen-of-hearts', image: '/images/products/queen-of-hearts/queen-of-hearts-03.webp' },
-  { id: 'thirty-mixed-spray-roses', image: '/images/products/thirty-mixed-spray-roses/thirty-mixed-spray-roses-01.webp' },
-  { id: 'ivory-ever-after', image: '/images/products/ivory-ever-after/ivory-ever-after-01.webp' },
-  { id: 'stargirl-bouquet', image: '/images/products/stargirl-bouquet/stargirl-bouquet-01.webp' },
+  {
+    id: 'queen-of-hearts', cutout: 'queen-of-hearts', mood: 'Bold, dramatic and unmistakably romantic.',
+    theme: { bg: 'radial-gradient(120% 90% at 75% 40%, #8a2447 0%, #5a1230 45%, #3a0a1f 100%)', ink: '#fdf1f4', muted: 'rgba(253, 241, 244, 0.78)', accent: '#f3b3c6', btnBg: '#fdf1f4', btnInk: '#5a1230', petalA: '#b8325a', petalB: '#6e1f4a', glow: 'rgba(243, 179, 198, 0.35)' },
+  },
+  {
+    id: 'thirty-mixed-spray-roses', cutout: 'thirty-mixed-spray-roses', mood: 'Thirty spray roses in pink, red and white.',
+    theme: { bg: 'radial-gradient(120% 90% at 75% 40%, #fff3f6 0%, #f8d7e0 50%, #f1bccb 100%)', ink: '#5a1d3c', muted: 'rgba(90, 29, 60, 0.75)', accent: '#c2416b', btnBg: '#8f2f55', btnInk: '#fff', petalA: '#f4a6bb', petalB: '#d9416b', glow: 'rgba(255, 255, 255, 0.8)' },
+  },
+  {
+    id: 'ivory-ever-after', cutout: 'ivory-ever-after', mood: 'Graceful, fresh and quietly elegant.',
+    theme: { bg: 'radial-gradient(120% 90% at 75% 40%, #ffffff 0%, #f8f2ea 50%, #ece1f0 100%)', ink: '#3d2f35', muted: 'rgba(61, 47, 53, 0.75)', accent: '#8f4c73', btnBg: '#8f4c73', btnInk: '#fff', petalA: '#ffffff', petalB: '#e6c9e8', glow: 'rgba(255, 255, 255, 0.9)' },
+  },
+  {
+    id: 'stargirl-bouquet', cutout: 'stargirl-bouquet', mood: 'Playful, romantic and made to be noticed.',
+    theme: { bg: 'radial-gradient(120% 90% at 75% 40%, #fbf3fd 0%, #ecd7f3 50%, #d9b8e8 100%)', ink: '#4a2350', muted: 'rgba(74, 35, 80, 0.75)', accent: '#a0469a', btnBg: '#6e2f73', btnInk: '#fff', petalA: '#e8c6f0', petalB: '#b04fa8', glow: 'rgba(255, 255, 255, 0.75)' },
+  },
 ]
+
+function heroThemeStyle(theme) {
+  return `--bloom-ink:${theme.ink};--bloom-muted:${theme.muted};--bloom-accent:${theme.accent};--bloom-btn-bg:${theme.btnBg};--bloom-btn-ink:${theme.btnInk};--petal-a:${theme.petalA};--petal-b:${theme.petalB};--bloom-glow:${theme.glow}`
+}
 
 // "Shop by budget" row under the hero. Keys match shopPriceFilters, so each card opens the shop already filtered.
 const budgetTiers = [
@@ -435,38 +453,40 @@ function heroPriceLabel(product) {
   return high ? `from ${low.trim()}` : low.trim()
 }
 
+function heroSlideData() {
+  return heroSlides.map((slide) => ({ ...slide, product: products.find((p) => p.id === slide.id) })).filter((slide) => slide.product)
+}
+
 function heroStage() {
-  const slides = heroSlides.map((slide) => ({ ...slide, product: products.find((p) => p.id === slide.id) })).filter((slide) => slide.product)
+  const slides = heroSlideData()
   if (!slides.length) {
     return `<div class="hero-photo-wrap"><img src="${heroScene.bouquetImage}" alt="${heroScene.alt}" loading="eager" fetchpriority="high" decoding="async" width="569" height="549"></div>`
   }
-  const petals = Array.from({ length: 8 }, (_, i) => `<span class="stage-petal stage-petal-${i + 1}"><i></i></span>`).join('')
+  const pad = (n) => String(n).padStart(2, '0')
   return `
-    <div class="hero-stage" data-stage>
-      <div class="stage-frame">
-        ${slides.map((slide, i) => {
-          const card = slide.image.replace(/\.webp$/, '-card.webp')
-          const src = `srcset="${card} 640w, ${slide.image} 1200w" sizes="(max-width: 760px) 92vw, 460px" src="${card}"`
-          return `<figure class="stage-slide${i === 0 ? ' is-active' : ''}" data-stage-slide>
-            <img ${i === 0 ? `${src} loading="eager" fetchpriority="high"` : `data-stage-src='${src}'`} alt="${esc(slide.product.name)}" decoding="async" width="600" height="800">
-          </figure>`
-        }).join('')}
-        <div class="stage-petals" aria-hidden="true">${petals}</div>
-        <button type="button" class="stage-nav stage-nav-prev" data-stage-nav="-1" aria-label="Previous bouquet"><span aria-hidden="true">‹</span></button>
-        <button type="button" class="stage-nav stage-nav-next" data-stage-nav="1" aria-label="Next bouquet"><span aria-hidden="true">›</span></button>
-        <div class="stage-bottom">
-          <div class="stage-captions" aria-live="polite">
-            ${slides.map((slide, i) => `<a class="stage-caption${i === 0 ? ' is-active' : ''}" href="/product/${slide.id}" data-stage-caption${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>
-              <span class="stage-caption-name">${esc(slide.product.name)}</span>
-              <span class="stage-caption-price">${heroPriceLabel(slide.product)}</span>
-              <span class="stage-caption-arrow" aria-hidden="true">→</span>
-            </a>`).join('')}
-          </div>
-          <div class="stage-dots" aria-label="Featured bouquets">
-            ${slides.map((slide, i) => `<button type="button" class="stage-dot${i === 0 ? ' is-active' : ''}" data-stage-dot="${i}" aria-label="Show ${esc(slide.product.name)}"${i === 0 ? ' aria-current="true"' : ''}></button>`).join('')}
-          </div>
+    <div class="bloom-stage" data-stage>
+      <div class="bloom-glow" aria-hidden="true"></div>
+      ${slides.map((slide, i) => {
+        const big = `/images/cutouts/${slide.cutout}.webp`
+        const small = `/images/cutouts/${slide.cutout}-sm.webp`
+        const src = `srcset="${small} 520w, ${big} 900w" sizes="(max-width: 960px) 80vw, 560px" src="${big}"`
+        return `<figure class="bloom-slide${i === 0 ? ' is-active' : ''}" data-stage-slide>
+          <img ${i === 0 ? `${src} loading="eager" fetchpriority="high"` : `data-stage-src='${src}'`} alt="${esc(slide.product.name)}" decoding="async">
+        </figure>`
+      }).join('')}
+      <div class="bloom-burst" aria-hidden="true" data-stage-burst></div>
+      <div class="bloom-controls">
+        <button type="button" class="bloom-nav" data-stage-nav="-1" aria-label="Previous bouquet"><span aria-hidden="true">‹</span></button>
+        <div class="bloom-captions" aria-live="polite">
+          ${slides.map((slide, i) => `<a class="bloom-caption${i === 0 ? ' is-active' : ''}" href="/product/${slide.id}" data-stage-caption${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>
+            <span class="bloom-caption-name">${esc(slide.product.name)}</span>
+            <span class="bloom-caption-price">${heroPriceLabel(slide.product)}</span>
+            <span aria-hidden="true">→</span>
+          </a>`).join('')}
         </div>
+        <button type="button" class="bloom-nav" data-stage-nav="1" aria-label="Next bouquet"><span aria-hidden="true">›</span></button>
       </div>
+      <p class="bloom-counter" aria-hidden="true"><span data-stage-count>01</span> / ${pad(slides.length)}</p>
     </div>
   `
 }
@@ -1276,11 +1296,17 @@ function shell(content, route = '') {
 function homePage() {
   return shell(`
     <main>
-      <section class="hero-section hero-section-reimagined">
+      <section class="hero-section hero-section-reimagined hero-bloom" data-hero-bloom style="${heroSlides.length ? heroThemeStyle(heroSlides[0].theme) : ''}">
+        <div class="bloom-backdrops" aria-hidden="true">
+          ${heroSlides.map((slide, i) => `<div class="bloom-backdrop${i === 0 ? ' is-active' : ''}" data-stage-backdrop style="background:${slide.theme.bg}"></div>`).join('')}
+        </div>
+        <div class="bloom-petals" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<span class="bloom-petal bloom-petal-${i + 1}"><i></i></span>`).join('')}</div>
         <div class="container hero-reimagined-shell hero-reimagined-shell-final">
           <div class="hero-copy-panel hero-copy-panel-reimagined hero-copy-panel-final">
             ${festiveHeroPill() || `<p class="hero-mini-copy">${heroScene.eyebrow}</p>`}
-            <h1>${heroScene.title.replace(heroScene.underline, `<span class="pop-underline">${heroScene.underline}</span>`)}</h1>
+            <p class="bloom-kicker" data-stage-kicker>${heroSlideData().length ? `01 — ${esc(heroSlideData()[0].product.name)}` : ''}</p>
+            <h1>${heroScene.title.replace(heroScene.underline, `<span class="bloom-script">${heroScene.underline}.</span>`)}</h1>
+            <p class="bloom-mood" data-stage-mood>${heroSlides[0]?.mood || ''}</p>
             <p class="hero-copy">${heroScene.body}</p>
             <div class="hero-actions hero-actions-final">
               <a class="btn btn-primary" href="/shop">Shop Bouquets</a>
@@ -2568,6 +2594,33 @@ function bindHeroStage() {
       if (i === current) dot.setAttribute('aria-current', 'true')
       else dot.removeAttribute('aria-current')
     })
+    applyTheme(current)
+  }
+
+  // BLOOM: the whole hero takes on the bouquet's colours, and a soft burst of its petals marks the change
+  const hero = document.querySelector('[data-hero-bloom]')
+  const data = heroSlideData()
+  const backdrops = hero ? [...hero.querySelectorAll('[data-stage-backdrop]')] : []
+  const kicker = hero?.querySelector('[data-stage-kicker]')
+  const mood = hero?.querySelector('[data-stage-mood]')
+  const count = stage.querySelector('[data-stage-count]')
+  const burst = stage.querySelector('[data-stage-burst]')
+  let themed = 0
+  function applyTheme(index) {
+    if (!hero || !data[index] || index === themed) return
+    themed = index
+    hero.setAttribute('style', heroThemeStyle(data[index].theme))
+    backdrops.forEach((layer, i) => layer.classList.toggle('is-active', i === index))
+    if (kicker) kicker.textContent = `${String(index + 1).padStart(2, '0')} — ${data[index].product.name}`
+    if (mood) mood.textContent = data[index].mood
+    if (count) count.textContent = String(index + 1).padStart(2, '0')
+    if (burst && !reduced) {
+      burst.innerHTML = Array.from({ length: 10 }, (_, i) => {
+        const angle = (i / 10) * Math.PI * 2 + Math.random() * 0.5
+        const dist = 120 + Math.random() * 90
+        return `<span style="--dx:${Math.round(Math.cos(angle) * dist)}px;--dy:${Math.round(Math.sin(angle) * dist)}px;--r:${Math.round(Math.random() * 300)}deg;animation-delay:${Math.round(Math.random() * 120)}ms"></span>`
+      }).join('')
+    }
   }
 
   const tick = () => {

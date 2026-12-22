@@ -4047,7 +4047,8 @@ a.hero-highlight-link:hover { border-color: var(--primary); background: #fff; }
   background: #fff;
 }
 
-/* Rose petals: a real petal shape that drifts down slowly, swaying and tumbling. */
+/* Petals: slender plum chrysanthemum petals like Queen of Hearts', see-through, few and slow, so they are
+   barely there unless you look. 2D sway only, no flipping. */
 .stage-petals {
   position: absolute;
   inset: 0;
@@ -4064,22 +4065,20 @@ a.hero-highlight-link:hover { border-color: var(--primary); background: #fff; }
 
 .stage-petal i {
   display: block;
-  width: 22px;
-  height: 27px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 48'%3E%3Cdefs%3E%3CradialGradient id='g' cx='50%25' cy='88%25' r='85%25'%3E%3Cstop offset='0' stop-color='%23cf4f74'/%3E%3Cstop offset='.5' stop-color='%23f0a3b8'/%3E%3Cstop offset='1' stop-color='%23fde6ec'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M20 47C9 41 1 30 2 18 3 8 10 1 17 2c2 .3 3 1.5 3 1.5S21 2.3 23 2c7-1 14 6 15 16 1 12-7 23-18 29z' fill='url(%23g)'/%3E%3Cpath d='M20 45C19 33 19 20 20 7' stroke='%23b9406a' stroke-opacity='.22' stroke-width='.9' fill='none'/%3E%3C/svg%3E") center / contain no-repeat;
-  filter: drop-shadow(0 2px 3px rgba(110, 53, 86, 0.18));
+  width: 7px;
+  height: 18px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 30'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%239a4a72'/%3E%3Cstop offset='.55' stop-color='%23722251'/%3E%3Cstop offset='1' stop-color='%235b0f33'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M6 0C9.6 4 10.6 14 9.1 22 8.2 27 7 30 6 30S3.8 27 2.9 22C1.4 14 2.4 4 6 0z' fill='url(%23g)'/%3E%3Cpath d='M6 3v24' stroke='%23ffffff' stroke-opacity='.14' stroke-width='.6'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-.stage-petal-1 { left: 14%; }
-.stage-petal-2 { left: 36%; }
-.stage-petal-2 i { width: 17px; height: 21px; }
-.stage-petal-3 { left: 58%; }
-.stage-petal-4 { left: 78%; }
-.stage-petal-4 i { width: 19px; height: 23px; }
-.stage-petal-5 { left: 26%; }
-.stage-petal-5 i { width: 15px; height: 18px; }
-.stage-petal-6 { left: 68%; }
-.stage-petal-6 i { width: 20px; height: 24px; }
+.stage-petal-1 { left: 18%; }
+.stage-petal-2 { left: 47%; }
+.stage-petal-2 i { width: 6px; height: 15px; }
+.stage-petal-3 { left: 72%; }
+.stage-petal-3 i { width: 8px; height: 20px; }
+.stage-petal-4 { left: 33%; }
+.stage-petal-4 i { width: 5px; height: 13px; }
+.stage-petal-5,
+.stage-petal-6 { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   .stage-slide.is-active img {
@@ -4087,21 +4086,17 @@ a.hero-highlight-link:hover { border-color: var(--primary); background: #fff; }
   }
 
   .stage-petal {
-    animation: petal-drift 17s linear infinite;
+    animation: petal-drift 22s linear infinite;
   }
   .stage-petal i {
-    animation: petal-tumble 4.6s ease-in-out infinite alternate;
+    animation: petal-sway 6.5s ease-in-out infinite alternate;
   }
-  .stage-petal-1 { animation-delay: -2s; }
-  .stage-petal-2 { animation-delay: -9s; animation-duration: 20s; }
-  .stage-petal-2 i { animation-duration: 5.4s; }
-  .stage-petal-3 { animation-delay: -5s; animation-duration: 18s; }
-  .stage-petal-3 i { animation-duration: 3.9s; }
-  .stage-petal-4 { animation-delay: -13s; animation-duration: 21s; }
-  .stage-petal-5 { animation-delay: -15s; animation-duration: 19s; }
-  .stage-petal-5 i { animation-duration: 5s; }
-  .stage-petal-6 { animation-delay: -7s; animation-duration: 22s; }
-  .stage-petal-6 i { animation-duration: 4.2s; }
+  .stage-petal-1 { animation-delay: -3s; }
+  .stage-petal-2 { animation-delay: -12s; animation-duration: 25s; }
+  .stage-petal-2 i { animation-duration: 7.5s; }
+  .stage-petal-3 { animation-delay: -18s; animation-duration: 24s; }
+  .stage-petal-3 i { animation-duration: 5.8s; }
+  .stage-petal-4 { animation-delay: -7s; animation-duration: 27s; }
 }
 
 @keyframes stage-zoom {
@@ -4109,22 +4104,18 @@ a.hero-highlight-link:hover { border-color: var(--primary); background: #fff; }
   to { transform: scale(1.09); }
 }
 
-/* falls the full frame height, swaying left and right like a real petal */
 @keyframes petal-drift {
   0%   { opacity: 0; transform: translate(0, 0); }
-  8%   { opacity: 0.9; }
-  25%  { transform: translate(26px, 160px); }
-  50%  { transform: translate(-14px, 330px); }
-  75%  { transform: translate(22px, 500px); }
-  92%  { opacity: 0.85; }
-  100% { opacity: 0; transform: translate(-6px, 680px); }
+  10%  { opacity: 0.5; }
+  30%  { transform: translate(14px, 200px); }
+  60%  { transform: translate(-8px, 400px); }
+  88%  { opacity: 0.45; }
+  100% { opacity: 0; transform: translate(10px, 660px); }
 }
 
-/* slow tumble: tilts and turns as it falls, without spinning wildly */
-@keyframes petal-tumble {
-  0%   { transform: rotate(-25deg) rotateX(0deg) rotateY(10deg); }
-  50%  { transform: rotate(15deg) rotateX(55deg) rotateY(-20deg); }
-  100% { transform: rotate(40deg) rotateX(10deg) rotateY(25deg); }
+@keyframes petal-sway {
+  from { transform: rotate(-28deg); }
+  to { transform: rotate(22deg); }
 }
 
 @media (max-width: 960px) {
@@ -4146,8 +4137,7 @@ a.hero-highlight-link:hover { border-color: var(--primary); background: #fff; }
     padding: 0.45rem 0.85rem;
     font-size: 0.9rem;
   }
-  .stage-petal-5,
-  .stage-petal-6 {
+  .stage-petal-4 {
     display: none;
   }
 }

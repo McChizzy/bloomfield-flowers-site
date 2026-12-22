@@ -457,9 +457,85 @@ const heroHighlights = [
 const heroScene = {
   bouquetImage: '/images/optimized/hero-bouquet-softcut.webp',
   alt: 'Bloomfield Flowers signature bouquet',
-  eyebrow: 'Bloomfield Flowers',
-  title: 'Luxury bouquets for meaningful moments',
-  body: `Elegant floral gifting in ${serviceCitiesText} for romance, birthdays, celebrations, and premium everyday surprises.`,
+  // The small line above the headline says where we deliver; the headline stays short so the photo shows on phones.
+  eyebrow: 'Flower delivery in Lagos · Abuja · Port Harcourt',
+  title: 'Luxury bouquets, beautifully delivered',
+  underline: 'delivered',
+  body: 'Romance, birthdays, apologies or just because. Gift-ready bouquets from ₦45,000 across Lagos, Abuja and Port Harcourt, with same-day delivery for confirmed orders placed before 2pm.',
+}
+
+// Moving hero: real bouquet photos that cross-fade with a slow zoom. The first one is the page's main image, so it
+// loads straight away; the rest load after the page has finished loading. Each slide names the bouquet and links to it.
+const heroSlides = [
+  { id: 'queen-of-hearts', image: '/images/products/queen-of-hearts/queen-of-hearts-03.webp' },
+  { id: 'thirty-mixed-spray-roses', image: '/images/products/thirty-mixed-spray-roses/thirty-mixed-spray-roses-01.webp' },
+  { id: 'ivory-ever-after', image: '/images/products/ivory-ever-after/ivory-ever-after-01.webp' },
+  { id: 'stargirl-bouquet', image: '/images/products/stargirl-bouquet/stargirl-bouquet-01.webp' },
+]
+
+// "Shop by budget" row under the hero. Keys match shopPriceFilters, so each card opens the shop already filtered.
+const budgetTiers = [
+  { filter: 'under-100k', label: 'Under ₦100k', note: 'Sweet and thoughtful', image: '/images/products/the-seraphina/the-seraphina-02.webp' },
+  { filter: '100k-300k', label: '₦100k – ₦300k', note: 'Birthday and romance favourites', image: '/images/products/grand-romance/grand-romance-01.webp' },
+  { filter: '300k-600k', label: '₦300k – ₦600k', note: 'Grand gestures', image: '/images/products/pearl-roses-60/pearl-roses-60-01.webp' },
+  { filter: 'over-600k', label: '₦600k and above', note: 'Unforgettable show-stoppers', image: '/images/products/spray-roses-large-150/spray-roses-large-150-01.webp' },
+]
+
+function heroPriceLabel(product) {
+  const [low, high] = String(product.price).split(/\s*[-–]\s*/)
+  return high ? `from ${low.trim()}` : low.trim()
+}
+
+function heroStage() {
+  const slides = heroSlides.map((slide) => ({ ...slide, product: products.find((p) => p.id === slide.id) })).filter((slide) => slide.product)
+  if (!slides.length) {
+    return `<div class="hero-photo-wrap"><img src="${heroScene.bouquetImage}" alt="${heroScene.alt}" loading="eager" fetchpriority="high" decoding="async" width="569" height="549"></div>`
+  }
+  const petals = Array.from({ length: 8 }, (_, i) => `<span class="hero-petal hero-petal-${i + 1}"></span>`).join('')
+  return `
+    <div class="hero-stage" data-hero-stage>
+      <div class="hero-stage-frame">
+        ${slides.map((slide, i) => {
+          const card = slide.image.replace(/\.webp$/, '-card.webp')
+          const src = `srcset="${card} 640w, ${slide.image} 1200w" sizes="(max-width: 760px) 92vw, 520px" src="${card}"`
+          return `<figure class="hero-slide${i === 0 ? ' is-active' : ''}" data-hero-slide>
+            <img ${i === 0 ? `${src} loading="eager" fetchpriority="high"` : `data-hero-src='${src}'`} alt="${esc(slide.product.name)}" decoding="async" width="600" height="800">
+          </figure>`
+        }).join('')}
+        <div class="hero-petals" aria-hidden="true">${petals}</div>
+      </div>
+      <div class="hero-stage-caption" aria-live="polite">
+        ${slides.map((slide, i) => `<a class="hero-caption${i === 0 ? ' is-active' : ''}" href="/product/${slide.id}" data-hero-caption${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>
+          <span class="hero-caption-name">${esc(slide.product.name)}</span>
+          <span class="hero-caption-price">${heroPriceLabel(slide.product)}</span>
+          <span class="hero-caption-arrow" aria-hidden="true">→</span>
+        </a>`).join('')}
+      </div>
+      <div class="hero-stage-dots" role="tablist" aria-label="Featured bouquets">
+        ${slides.map((slide, i) => `<button type="button" class="hero-dot${i === 0 ? ' is-active' : ''}" data-hero-dot="${i}" aria-label="Show ${esc(slide.product.name)}"${i === 0 ? ' aria-current="true"' : ''}></button>`).join('')}
+      </div>
+    </div>
+  `
+}
+
+function budgetRow() {
+  return `
+    <section class="section container budget-section section-tight-top" aria-labelledby="budget-title">
+      <div class="section-heading section-heading-centered">
+        <p class="eyebrow">Shop by budget</p>
+        <h2 id="budget-title">Beautiful at every price</h2>
+      </div>
+      <div class="budget-grid">
+        ${budgetTiers.map((tier, i) => `<a class="budget-card" href="/shop?price=${tier.filter}" data-reveal style="--reveal-delay:${i * 80}ms">
+          ${cardImageTag(tier.image, '', 'width="320" height="400"')}
+          <span class="budget-card-copy">
+            <span class="budget-card-label">${tier.label}</span>
+            <span class="budget-card-note">${tier.note} →</span>
+          </span>
+        </a>`).join('')}
+      </div>
+    </section>
+  `
 }
 
 const careMoments = [
@@ -1257,7 +1333,7 @@ function homePage() {
         <div class="container hero-reimagined-shell hero-reimagined-shell-final">
           <div class="hero-copy-panel hero-copy-panel-reimagined hero-copy-panel-final">
             ${festiveHeroPill() || `<p class="hero-mini-copy">${heroScene.eyebrow}</p>`}
-            <h1>${heroScene.title.replace('meaningful', '<span class="pop-underline">meaningful</span>')}</h1>
+            <h1>${heroScene.title.replace(heroScene.underline, `<span class="pop-underline">${heroScene.underline}</span>`)}</h1>
             <p class="hero-copy">${heroScene.body}</p>
             <div class="hero-actions hero-actions-final">
               <a class="btn btn-primary" href="/shop">Shop Bouquets</a>
@@ -1267,11 +1343,11 @@ function homePage() {
               ${heroHighlights.map((item) => `<a class="hero-highlight-pill hero-highlight-pill-trust hero-highlight-link" href="${item.href}">${item.label}<span aria-hidden="true">›</span></a>`).join('')}
             </div>
           </div>
-          <div class="hero-photo-wrap">
-            <img src="${heroScene.bouquetImage}" alt="${heroScene.alt}" loading="eager" fetchpriority="high" decoding="async" width="569" height="549">
-          </div>
+          ${heroStage()}
         </div>
       </section>
+
+      ${budgetRow()}
 
       ${promoBanner('home') || festiveBanner('home')}
 
@@ -2215,6 +2291,8 @@ function router(route = checkoutResultState()) {
     case 'shop': {
       const occasion = new URLSearchParams(location.search).get('occasion')
       if (occasion && shopOccasionTabs.some((tab) => tab.value === occasion)) shopOccasionFilter = occasion
+      const price = new URLSearchParams(location.search).get('price')
+      if (price && shopPriceFilters[price]) shopPriceFilter = price
       setPageMeta('Shop Bouquets', 'Explore beautifully curated bouquets for birthdays, anniversaries, romantic gestures, and celebrations.')
       return shopPage()
     }
@@ -2520,6 +2598,18 @@ function goToHero(index) {
 }
 
 function initRevealObserver() {
+  const others = document.querySelectorAll('[data-reveal]')
+  if (others.length) {
+    const io2 = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible')
+          io2.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.08 })
+    others.forEach((el) => io2.observe(el))
+  }
   const cards = document.querySelectorAll('.product-card')
   if (!cards.length) return
   const io = new IntersectionObserver((entries) => {
@@ -2534,6 +2624,66 @@ function initRevealObserver() {
     card.style.setProperty('--reveal-delay', `${i * 55}ms`)
     io.observe(card)
   })
+}
+
+// Hero slideshow: cross-fade every 5.5s after the page has loaded; pauses while the tab is hidden or the visitor
+// hovers or focuses the caption; no auto-advance (and no zoom, in CSS) for people who prefer reduced motion.
+let heroTimer = null
+function bindHeroStage() {
+  clearInterval(heroTimer)
+  heroTimer = null
+  const stage = document.querySelector('[data-hero-stage]')
+  if (!stage) return
+  const slides = [...stage.querySelectorAll('[data-hero-slide]')]
+  const captions = [...stage.querySelectorAll('[data-hero-caption]')]
+  const dots = [...stage.querySelectorAll('[data-hero-dot]')]
+  if (slides.length < 2) return
+  let current = 0
+  let paused = false
+
+  const loadRest = () => slides.forEach((slide) => {
+    const img = slide.querySelector('img[data-hero-src]')
+    if (!img) return
+    const holder = document.createElement('template')
+    holder.innerHTML = `<img ${img.dataset.heroSrc}>`
+    const source = holder.content.firstElementChild
+    if (source.getAttribute('sizes')) img.sizes = source.getAttribute('sizes')
+    if (source.getAttribute('srcset')) img.srcset = source.getAttribute('srcset')
+    img.src = source.getAttribute('src')
+    img.removeAttribute('data-hero-src')
+  })
+
+  const show = (index) => {
+    current = (index + slides.length) % slides.length
+    slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current))
+    captions.forEach((caption, i) => {
+      caption.classList.toggle('is-active', i === current)
+      if (i === current) { caption.removeAttribute('tabindex'); caption.removeAttribute('aria-hidden') }
+      else { caption.setAttribute('tabindex', '-1'); caption.setAttribute('aria-hidden', 'true') }
+    })
+    dots.forEach((dot, i) => {
+      dot.classList.toggle('is-active', i === current)
+      if (i === current) dot.setAttribute('aria-current', 'true')
+      else dot.removeAttribute('aria-current')
+    })
+  }
+
+  dots.forEach((dot) => dot.addEventListener('click', () => { loadRest(); show(Number(dot.dataset.heroDot)) }))
+  stage.addEventListener('mouseenter', () => { paused = true })
+  stage.addEventListener('mouseleave', () => { paused = false })
+  stage.addEventListener('focusin', () => { paused = true })
+  stage.addEventListener('focusout', () => { paused = false })
+
+  const start = () => {
+    loadRest()
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
+    heroTimer = setInterval(() => {
+      if (!paused && !document.hidden && document.body.contains(stage)) show(current + 1)
+      else if (!document.body.contains(stage)) { clearInterval(heroTimer); heroTimer = null }
+    }, 5500)
+  }
+  if (document.readyState === 'complete') setTimeout(start, 1200)
+  else window.addEventListener('load', () => setTimeout(start, 1200), { once: true })
 }
 
 function bindProductGalleries(root = document) {
@@ -2596,6 +2746,7 @@ function bindEvents() {
   })
   loadInstagramFeed()
   initRevealObserver()
+  bindHeroStage()
   bindProductGalleries()
 
   document.querySelectorAll('[data-product-link]').forEach((link) => {

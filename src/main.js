@@ -143,6 +143,8 @@ const festiveSeason = {
     image: '/images/scarlet_and_snow.webp',
     alt: 'Scarlet and Snow: a large bouquet of red and white roses with gypsophila',
     ticker: [
+      '🎄 Merry Christmas from all of us at Bloomfield Flowers',
+      '✨ Season&#39;s greetings to you and yours',
       `🎄 Christmas flowers delivered in ${serviceCitiesShortText}`,
       '🎁 We deliver on Christmas Eve &amp; Christmas Day',
       '❤️ Still looking for her Christmas gift? Say it with flowers',
@@ -165,6 +167,7 @@ const festiveSeason = {
     alt: 'Queen of Hearts: red roses and burgundy chrysanthemums in a black wrap',
     ticker: [
       '🥂 Happy New Year from Bloomfield Flowers',
+      '✨ Season&#39;s greetings to you and yours',
       `✨ New Year flowers delivered in ${serviceCitiesShortText}`,
       '🎆 We deliver on New Year&#39;s Eve &amp; New Year&#39;s Day',
       '💐 Start someone&#39;s year with flowers',
@@ -450,7 +453,7 @@ const budgetTiers = [
 
 function heroPriceLabel(product) {
   const [low, high] = String(product.price).split(/\s*[-–]\s*/)
-  return high ? `from ${low.trim()}` : low.trim()
+  return high ? `<span class="price-from">from </span>${low.trim()}` : low.trim()
 }
 
 function heroSlideData() {
@@ -1320,9 +1323,9 @@ function homePage() {
         </div>
       </section>
 
-      ${budgetRow()}
-
       ${promoBanner('home') || festiveBanner('home')}
+
+      ${budgetRow()}
 
       <section class="section container">
         <div class="section-heading">

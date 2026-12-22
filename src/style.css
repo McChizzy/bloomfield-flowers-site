@@ -4495,3 +4495,31 @@ a.hero-highlight-link:hover { border-color: var(--primary); background: #fff; }
   .hero-bloom .hero-copy-panel-reimagined h1 { font-size: clamp(2.4rem, 3.6vw, 3.2rem); }
   .hero-bloom .hero-copy { display: none; }
 }
+
+/* Narrow phones: keep the name/price label and both arrows inside the screen */
+@media (max-width: 960px) {
+  .hero-bloom .hero-reimagined-shell { grid-template-columns: minmax(0, 1fr); }
+  .bloom-stage, .bloom-controls, .bloom-captions { min-width: 0; }
+}
+@media (max-width: 420px) {
+  .bloom-controls { gap: 0.35rem; padding: 0 0.4rem; }
+  .bloom-nav { flex: none; width: 32px; height: 32px; font-size: 1.2rem; }
+  .bloom-captions { flex: 0 1 auto; }
+  .bloom-caption { max-width: 100%; gap: 0.4rem; padding: 0.42rem 0.7rem; font-size: 0.82rem; }
+  .bloom-caption-name { overflow: hidden; text-overflow: ellipsis; }
+  .bloom-caption-price { font-size: 0.76rem; padding: 0.1rem 0.45rem; }
+}
+@media (max-width: 420px) {
+  /* the label shares the row with the arrows and shrinks (name truncates) instead of sliding under them */
+  .bloom-captions { flex: 1 1 0; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+  .bloom-caption { min-width: 0; justify-self: center; }
+  .bloom-caption-name { min-width: 0; }
+}
+@media (max-width: 360px) {
+  .price-from { display: none; }
+}
+@media (max-width: 360px) {
+  .bloom-caption { font-size: 0.78rem; padding: 0.4rem 0.6rem; gap: 0.35rem; }
+  .bloom-caption > span[aria-hidden="true"] { display: none; }
+  .bloom-controls { gap: 0.25rem; padding: 0 0.25rem; }
+}

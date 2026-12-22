@@ -197,7 +197,6 @@ function festiveBanner(variant = 'home') {
       <div class="container festive-banner-inner">
         <div class="festive-banner-photo">
           <img src="${season.image}" alt="${season.alt}" loading="${variant === 'home' ? 'eager' : 'lazy'}" decoding="async">
-          <span class="festive-ribbon" aria-hidden="true">${season.label}</span>
         </div>
         <div class="festive-banner-copy">
           <div class="festive-sparkles" aria-hidden="true">${sparkles}</div>

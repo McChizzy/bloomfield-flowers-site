@@ -395,57 +395,6 @@ const featuredCollections = [
   },
 ]
 
-const landingShowcaseSlides = [
-  {
-    image: '/images/hero1.webp',
-    title: 'Signature Collection',
-    href: '/shop',
-    cta: 'Shop all bouquets',
-    caption: 'Statement bouquets crafted for the moments that matter most.',
-  },
-  {
-    image: '/images/optimized/hero2.webp',
-    title: 'Premium Gifting',
-    href: '/shop',
-    cta: 'Shop all bouquets',
-    caption: 'Because some feelings are best expressed in flowers.',
-  },
-  {
-    image: '/images/optimized/pink-bouquet.webp',
-    title: 'Romantic Bouquets',
-    href: '/shop?occasion=romance',
-    cta: 'Shop romance bouquets',
-    caption: 'Soft pinks and blush tones for the most romantic moments.',
-  },
-  {
-    image: '/images/optimized/chrysanthemum-bouquet.webp',
-    title: 'Birthday Blooms',
-    href: '/product/pastel-cloud-s',
-    cta: 'View this bouquet: Petal Blush',
-    caption: 'Make their birthday unforgettable with a bouquet they\'ll always remember.',
-  },
-  {
-    image: '/images/optimized/celebration-flowers.webp',
-    title: 'Celebration Flowers',
-    href: '/shop?occasion=celebration',
-    cta: 'Shop celebration bouquets',
-    caption: 'Every milestone deserves a bouquet as special as the moment.',
-  },
-  {
-    image: '/images/optimized/luxury-arrangements.webp',
-    title: 'Luxury Arrangements',
-    href: '/product/the-radiant-garden',
-    cta: 'View this bouquet: The Radiant Garden',
-    caption: 'Premium blooms, artfully arranged for those who appreciate the finest things.',
-  },
-  {
-    image: '/images/optimized/just-because.webp',
-    title: 'Just Because',
-    href: '/shop',
-    cta: 'Shop all bouquets',
-    caption: 'Sometimes you don\'t need a reason — just the right flowers.',
-  },
-]
 
 // Hero trust pills. Clarity showed people tapping these, so each one now links to the answer.
 const heroHighlights = [
@@ -491,59 +440,33 @@ function heroStage() {
   if (!slides.length) {
     return `<div class="hero-photo-wrap"><img src="${heroScene.bouquetImage}" alt="${heroScene.alt}" loading="eager" fetchpriority="high" decoding="async" width="569" height="549"></div>`
   }
-  const petals = Array.from({ length: 8 }, (_, i) => `<span class="hero-petal hero-petal-${i + 1}"></span>`).join('')
+  const petals = Array.from({ length: 6 }, (_, i) => `<span class="stage-petal stage-petal-${i + 1}"><i></i></span>`).join('')
   return `
-    <div class="hero-stage" data-hero-stage>
-      <div class="hero-stage-frame">
+    <div class="hero-stage" data-stage>
+      <div class="stage-frame">
         ${slides.map((slide, i) => {
           const card = slide.image.replace(/\.webp$/, '-card.webp')
-          const src = `srcset="${card} 640w, ${slide.image} 1200w" sizes="(max-width: 760px) 92vw, 520px" src="${card}"`
-          return `<figure class="hero-slide${i === 0 ? ' is-active' : ''}" data-hero-slide>
-            <img ${i === 0 ? `${src} loading="eager" fetchpriority="high"` : `data-hero-src='${src}'`} alt="${esc(slide.product.name)}" decoding="async" width="600" height="800">
+          const src = `srcset="${card} 640w, ${slide.image} 1200w" sizes="(max-width: 760px) 92vw, 460px" src="${card}"`
+          return `<figure class="stage-slide${i === 0 ? ' is-active' : ''}" data-stage-slide>
+            <img ${i === 0 ? `${src} loading="eager" fetchpriority="high"` : `data-stage-src='${src}'`} alt="${esc(slide.product.name)}" decoding="async" width="600" height="800">
           </figure>`
         }).join('')}
-        <div class="hero-petals" aria-hidden="true">${petals}</div>
+        <div class="stage-petals" aria-hidden="true">${petals}</div>
+        <button type="button" class="stage-nav stage-nav-prev" data-stage-nav="-1" aria-label="Previous bouquet"><span aria-hidden="true">‹</span></button>
+        <button type="button" class="stage-nav stage-nav-next" data-stage-nav="1" aria-label="Next bouquet"><span aria-hidden="true">›</span></button>
+        <div class="stage-bottom">
+          <div class="stage-captions" aria-live="polite">
+            ${slides.map((slide, i) => `<a class="stage-caption${i === 0 ? ' is-active' : ''}" href="/product/${slide.id}" data-stage-caption${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>
+              <span class="stage-caption-name">${esc(slide.product.name)}</span>
+              <span class="stage-caption-price">${heroPriceLabel(slide.product)}</span>
+              <span class="stage-caption-arrow" aria-hidden="true">→</span>
+            </a>`).join('')}
+          </div>
+          <div class="stage-dots" aria-label="Featured bouquets">
+            ${slides.map((slide, i) => `<button type="button" class="stage-dot${i === 0 ? ' is-active' : ''}" data-stage-dot="${i}" aria-label="Show ${esc(slide.product.name)}"${i === 0 ? ' aria-current="true"' : ''}></button>`).join('')}
+          </div>
+        </div>
       </div>
-      <div class="hero-stage-caption" aria-live="polite">
-        ${slides.map((slide, i) => `<a class="hero-caption${i === 0 ? ' is-active' : ''}" href="/product/${slide.id}" data-hero-caption${i === 0 ? '' : ' tabindex="-1" aria-hidden="true"'}>
-          <span class="hero-caption-name">${esc(slide.product.name)}</span>
-          <span class="hero-caption-price">${heroPriceLabel(slide.product)}</span>
-          <span class="hero-caption-arrow" aria-hidden="true">→</span>
-        </a>`).join('')}
-      </div>
-      <div class="hero-stage-dots" role="tablist" aria-label="Featured bouquets">
-        ${slides.map((slide, i) => `<button type="button" class="hero-dot${i === 0 ? ' is-active' : ''}" data-hero-dot="${i}" aria-label="Show ${esc(slide.product.name)}"${i === 0 ? ' aria-current="true"' : ''}></button>`).join('')}
-      </div>
-    </div>
-  `
-}
-
-// Second hero style to compare on previews: the cut-out signature bouquet floats over giant words that slide behind
-// it (2026 "kinetic type" sites). Preview with ?hero=type, back to the slideshow with ?hero=slides.
-function heroVariant() {
-  let choice = new URLSearchParams(location.search).get('hero')
-  try {
-    if (choice) sessionStorage.setItem('bloomfield-hero-preview', choice)
-    else choice = sessionStorage.getItem('bloomfield-hero-preview')
-  } catch { /* storage unavailable */ }
-  return choice === 'type' ? 'type' : 'slides'
-}
-
-function heroKinetic() {
-  const row = (words) => Array.from({ length: 4 }, () => `<span>${words}</span>`).join('')
-  return `
-    <div class="hero-kinetic" aria-hidden="false">
-      <div class="hero-kinetic-words" aria-hidden="true">
-        <div class="hero-kinetic-row hero-kinetic-row-1"><div class="hero-kinetic-track">${row('Say it with flowers <em>✿</em>')}</div></div>
-        <div class="hero-kinetic-row hero-kinetic-row-2"><div class="hero-kinetic-track">${row('Lagos · Abuja · Port Harcourt <em>✿</em>')}</div></div>
-        <div class="hero-kinetic-row hero-kinetic-row-3"><div class="hero-kinetic-track">${row('Just because <em>✿</em> Birthdays <em>✿</em> Love <em>✿</em>')}</div></div>
-      </div>
-      <img class="hero-kinetic-bouquet" src="${heroScene.bouquetImage}" alt="${heroScene.alt}" loading="eager" fetchpriority="high" decoding="async" width="569" height="549">
-      <a class="hero-caption hero-kinetic-caption is-active" href="/shop">
-        <span class="hero-caption-name">Hand-tied, gift-ready</span>
-        <span class="hero-caption-price">from ₦45,000</span>
-        <span class="hero-caption-arrow" aria-hidden="true">→</span>
-      </a>
     </div>
   `
 }
@@ -636,7 +559,6 @@ const naira = new Intl.NumberFormat('en-NG', {
 })
 
 const storageKey = 'bloomfield-cart'
-const heroStorageKey = 'bloomfield-hero-index'
 const checkoutDraftKey = 'bloomfield-checkout-draft'
 const cartCityKey = 'bloomfield-cart-city'
 const shopViewKey = 'bloomfield-shop-view'
@@ -687,18 +609,7 @@ function saveShopView(mode) {
   try { localStorage.setItem(shopViewKey, shopViewMode) } catch { /* storage unavailable */ }
 }
 
-function getHeroIndex() {
-  try {
-    const value = Number(localStorage.getItem(heroStorageKey) || '0')
-    return Number.isFinite(value) ? Math.max(0, Math.min(landingShowcaseSlides.length - 1, value)) : 0
-  } catch {
-    return 0
-  }
-}
 
-function saveHeroIndex(index) {
-  localStorage.setItem(heroStorageKey, String(index))
-}
 
 function getCart() {
   try {
@@ -1375,49 +1286,17 @@ function homePage() {
               <a class="btn btn-primary" href="/shop">Shop Bouquets</a>
               <a class="btn btn-secondary" href="/custom-orders">Request Custom Order</a>
             </div>
-            <div class="hero-highlights hero-highlights-trust">
-              ${heroHighlights.map((item) => `<a class="hero-highlight-pill hero-highlight-pill-trust hero-highlight-link" href="${item.href}">${item.label}<span aria-hidden="true">›</span></a>`).join('')}
-            </div>
           </div>
-          ${heroVariant() === 'type' ? heroKinetic() : heroStage()}
+          ${heroStage()}
+          <div class="hero-highlights hero-highlights-trust hero-highlights-row">
+            ${heroHighlights.map((item) => `<a class="hero-highlight-pill hero-highlight-pill-trust hero-highlight-link" href="${item.href}">${item.label}<span aria-hidden="true">›</span></a>`).join('')}
+          </div>
         </div>
       </section>
 
       ${budgetRow()}
 
       ${promoBanner('home') || festiveBanner('home')}
-
-      <section class="section container showcase-section section-tight-top">
-        <div class="section-heading section-heading-centered">
-          <p class="eyebrow">Bouquet showcase</p>
-          <h2>Shop by gifting mood</h2>
-          <p>Explore Bloomfield favourites for romance, birthdays, celebrations, and thoughtful just-because moments.</p>
-        </div>
-        <div class="hero-card hero-card-polished hero-card-gallery-shell">
-          <div class="hero-slider-shell hero-slider-shell-below">
-            ${landingShowcaseSlides.map((slide, index) => `
-              <article class="hero-gallery-card hero-slide showcase-slide ${index === getHeroIndex() ? 'is-active' : ''}" data-slide="${index}">
-                <a class="showcase-slide-link" href="${slide.href}" aria-label="${slide.title}: ${slide.cta}">
-                  <img src="${slide.image}" alt="${slide.title}" ${index === getHeroIndex() ? 'loading="eager" fetchpriority="high"' : 'loading="lazy" decoding="async"'}>
-                  <div class="hero-showcase-overlay hero-showcase-overlay-soft hero-showcase-overlay-captioned">
-                    <p class="hero-showcase-label">Bloomfield bouquet deck</p>
-                    <strong>${slide.title}</strong>
-                    <span>${slide.caption}</span>
-                    <span class="showcase-slide-cta">${slide.cta} →</span>
-                  </div>
-                </a>
-              </article>
-            `).join('')}
-            <div class="hero-slider-controls hero-slider-controls-below">
-              <button type="button" class="hero-slider-btn" data-hero-nav="prev" aria-label="Previous showcase image">‹</button>
-              <div class="hero-slider-dots">
-                ${landingShowcaseSlides.map((_, index) => `<button type="button" class="hero-dot ${index === getHeroIndex() ? 'is-active' : ''}" data-hero-dot="${index}" aria-label="Go to slide ${index + 1}"></button>`).join('')}
-              </div>
-              <button type="button" class="hero-slider-btn" data-hero-nav="next" aria-label="Next showcase image">›</button>
-            </div>
-          </div>
-        </div>
-      </section>
 
       <section class="section container">
         <div class="section-heading">
@@ -2560,14 +2439,6 @@ async function verifyReturnedPayment(retryCount = 0) {
   }
 }
 
-function updateSliderDOM(index) {
-  document.querySelectorAll('.showcase-slide').forEach((slide, i) => {
-    slide.classList.toggle('is-active', i === index)
-  })
-  document.querySelectorAll('.hero-dot').forEach((dot, i) => {
-    dot.classList.toggle('is-active', i === index)
-  })
-}
 
 async function handleContactSubmit(event) {
   event.preventDefault()
@@ -2622,17 +2493,6 @@ async function handleContactSubmit(event) {
   }
 }
 
-function changeHero(delta) {
-  const next = (getHeroIndex() + delta + landingShowcaseSlides.length) % landingShowcaseSlides.length
-  saveHeroIndex(next)
-  updateSliderDOM(next)
-}
-
-function goToHero(index) {
-  saveHeroIndex(index)
-  updateSliderDOM(index)
-}
-
 function initRevealObserver() {
   const others = document.querySelectorAll('[data-reveal]')
   if (others.length) {
@@ -2662,32 +2522,38 @@ function initRevealObserver() {
   })
 }
 
-// Hero slideshow: cross-fade every 5.5s after the page has loaded; pauses while the tab is hidden or the visitor
-// hovers or focuses the caption; no auto-advance (and no zoom, in CSS) for people who prefer reduced motion.
+// Hero slideshow: cross-fade every 5.5s after the page has loaded; arrows and dots to move it yourself (which also
+// restarts the timer); pauses while hovered/focused or the tab is hidden; no auto-advance with reduced motion.
 let heroTimer = null
 function bindHeroStage() {
   clearInterval(heroTimer)
   heroTimer = null
-  const stage = document.querySelector('[data-hero-stage]')
+  const stage = document.querySelector('[data-stage]')
   if (!stage) return
-  const slides = [...stage.querySelectorAll('[data-hero-slide]')]
-  const captions = [...stage.querySelectorAll('[data-hero-caption]')]
-  const dots = [...stage.querySelectorAll('[data-hero-dot]')]
+  const slides = [...stage.querySelectorAll('[data-stage-slide]')]
+  const captions = [...stage.querySelectorAll('[data-stage-caption]')]
+  const dots = [...stage.querySelectorAll('[data-stage-dot]')]
   if (slides.length < 2) return
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   let current = 0
   let paused = false
+  let loaded = false
 
-  const loadRest = () => slides.forEach((slide) => {
-    const img = slide.querySelector('img[data-hero-src]')
-    if (!img) return
-    const holder = document.createElement('template')
-    holder.innerHTML = `<img ${img.dataset.heroSrc}>`
-    const source = holder.content.firstElementChild
-    if (source.getAttribute('sizes')) img.sizes = source.getAttribute('sizes')
-    if (source.getAttribute('srcset')) img.srcset = source.getAttribute('srcset')
-    img.src = source.getAttribute('src')
-    img.removeAttribute('data-hero-src')
-  })
+  const loadRest = () => {
+    if (loaded) return
+    loaded = true
+    slides.forEach((slide) => {
+      const img = slide.querySelector('img[data-stage-src]')
+      if (!img) return
+      const holder = document.createElement('template')
+      holder.innerHTML = `<img ${img.dataset.stageSrc}>`
+      const source = holder.content.firstElementChild
+      if (source.getAttribute('sizes')) img.sizes = source.getAttribute('sizes')
+      if (source.getAttribute('srcset')) img.srcset = source.getAttribute('srcset')
+      img.src = source.getAttribute('src')
+      img.removeAttribute('data-stage-src')
+    })
+  }
 
   const show = (index) => {
     current = (index + slides.length) % slides.length
@@ -2704,20 +2570,34 @@ function bindHeroStage() {
     })
   }
 
-  dots.forEach((dot) => dot.addEventListener('click', () => { loadRest(); show(Number(dot.dataset.heroDot)) }))
+  const tick = () => {
+    if (!document.body.contains(stage)) { clearInterval(heroTimer); heroTimer = null; return }
+    if (!paused && !document.hidden) show(current + 1)
+  }
+  const restart = () => {
+    clearInterval(heroTimer)
+    heroTimer = reduced ? null : setInterval(tick, 5500)
+  }
+
+  stage.querySelectorAll('[data-stage-nav]').forEach((button) => button.addEventListener('click', () => {
+    loadRest(); show(current + Number(button.dataset.stageNav)); restart()
+  }))
+  dots.forEach((dot) => dot.addEventListener('click', () => { loadRest(); show(Number(dot.dataset.stageDot)); restart() }))
   stage.addEventListener('mouseenter', () => { paused = true })
   stage.addEventListener('mouseleave', () => { paused = false })
   stage.addEventListener('focusin', () => { paused = true })
   stage.addEventListener('focusout', () => { paused = false })
+  // swipe on phones
+  let touchX = null
+  stage.addEventListener('touchstart', (event) => { touchX = event.touches[0].clientX }, { passive: true })
+  stage.addEventListener('touchend', (event) => {
+    if (touchX === null) return
+    const dx = event.changedTouches[0].clientX - touchX
+    touchX = null
+    if (Math.abs(dx) > 40) { loadRest(); show(current + (dx < 0 ? 1 : -1)); restart() }
+  }, { passive: true })
 
-  const start = () => {
-    loadRest()
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
-    heroTimer = setInterval(() => {
-      if (!paused && !document.hidden && document.body.contains(stage)) show(current + 1)
-      else if (!document.body.contains(stage)) { clearInterval(heroTimer); heroTimer = null }
-    }, 5500)
-  }
+  const start = () => { loadRest(); restart() }
   if (document.readyState === 'complete') setTimeout(start, 1200)
   else window.addEventListener('load', () => setTimeout(start, 1200), { once: true })
 }
@@ -2850,14 +2730,6 @@ function bindEvents() {
 
   document.querySelectorAll('[data-qty]').forEach((button) => {
     button.addEventListener('click', () => updateQty(button.dataset.id, button.dataset.qty === 'plus' ? 1 : -1))
-  })
-
-  document.querySelectorAll('[data-hero-nav]').forEach((button) => {
-    button.addEventListener('click', () => changeHero(button.dataset.heroNav === 'next' ? 1 : -1))
-  })
-
-  document.querySelectorAll('[data-hero-dot]').forEach((button) => {
-    button.addEventListener('click', () => goToHero(Number(button.dataset.heroDot)))
   })
 
   document.querySelectorAll('[data-contact-form]').forEach((form) => {

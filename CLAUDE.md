@@ -12,7 +12,7 @@ npm run build && npm run preview
 - **Card images:** grids/cart use `<image>-card.webp` (640px) via `cardImageTag()`. After adding or replacing a product photo, run `scripts/make-card-images.py` (instructions inside). Missing cards fall back to the full photo.
 - **Catalog:** `src/catalog.js` — source of truth. `parsePriceValue(price, city)` returns low for Lagos, high for Abuja. No variant picker.
 - **Delivery fees:** `lookupDeliveryFee(city, area)` in `src/delivery-zones.js` — re-validated server-side in `api/checkout/initiate.js`.
-- **State:** `localStorage` — `bloomfield-cart` `[{id,qty}]`, `bloomfield-checkout-draft`, `bloomfield-hero-index`.
+- **State:** `localStorage` — `bloomfield-cart` `[{id,qty}]`, `bloomfield-checkout-draft`.
 - **API:** Vercel serverless, no Express. Shared utils in `api/_lib/squad.js` (Squad calls, HMAC, order summary, cart re-validation). Mailer: `api/_lib/mailer.js` (`GMAIL_USER`, `GMAIL_APP_PASSWORD`). Supabase: `api/_lib/supabase.js` (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`) — optional, degrades gracefully.
 - **Payment:** initiate → Squad checkout URL → `/checkout-complete?transaction_ref=` → verify → webhook. Webhook (`api/squad-webhook.js`) sends two emails via `extractOrderDetails()`. Squad env auto-selects sandbox/live from `SQUAD_SECRET_KEY` prefix.
 - **SEO:** `injectProductJsonLd()` in `src/main.js` injects Product JSON-LD. Static landing pages in `public/`. Instagram handle: `@bloomfieldflowers_`.

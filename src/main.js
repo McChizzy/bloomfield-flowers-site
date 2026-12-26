@@ -371,7 +371,7 @@ const testimonials = [
 
 const reviewAggregate = {
   ratingValue: 4.9,
-  reviewCount: 21,
+  reviewCount: 34,
   bestRating: 5,
 }
 
@@ -1365,7 +1365,7 @@ function homePage() {
         <div class="section-heading section-heading-centered">
           <p class="eyebrow">Customer love</p>
           <h2>What customers are saying about Bloomfield Flowers</h2>
-          <p>${reviewAggregate.ratingValue} out of 5 from over 20 Google reviews — real feedback from people who have received Bloomfield bouquets.</p>
+          <p>${reviewAggregate.ratingValue} out of 5 from ${reviewAggregate.reviewCount} Google reviews — real feedback from people who have received Bloomfield bouquets.</p>
         </div>
         <div class="review-grid">
           ${testimonials.map((review) => `
@@ -1660,7 +1660,7 @@ function customOrdersPage() {
         <label>Name<input name="name" type="text" placeholder="Your name" required></label>
         <label>Email<input name="email" type="email" placeholder="you@example.com"></label>
         <label>Phone<input name="phone" type="tel" placeholder="Phone number"></label>
-        <label>Instagram handle <span class="form-label-hint">(optional — so we can reach you)</span><input name="instagram" type="text" placeholder="@yourhandle"></label>
+        <label>Instagram or X handle <span class="form-label-hint">(optional — so we can reach you)</span><input name="instagram" type="text" placeholder="@yourhandle"></label>
         <label>Occasion<select name="occasion"><option>Birthday</option><option>Anniversary</option><option>Romantic</option><option>Celebration</option><option>Other</option></select></label>
         <label>Preferred colors<input name="colors" type="text" placeholder="Pink, white, purple"></label>
         <label>Budget<input name="budget" type="text" placeholder="e.g. ₦50,000"></label>
@@ -1899,7 +1899,7 @@ function contactPage() {
         <div class="form-status" data-contact-status aria-live="polite"></div>
         <label>Name<input name="name" type="text" placeholder="Your name" required></label>
         <label>Email<input name="email" type="email" placeholder="you@example.com"></label>
-        <label>Instagram handle <span class="form-label-hint">(optional — so we can reach you)</span><input name="instagram" type="text" placeholder="@yourhandle"></label>
+        <label>Instagram or X handle <span class="form-label-hint">(optional — so we can reach you)</span><input name="instagram" type="text" placeholder="@yourhandle"></label>
         <label>Message<textarea name="message" rows="6" placeholder="How can we help?" required></textarea></label>
         <button class="btn btn-primary" type="submit" data-contact-submit>Send Message</button>
         <p class="form-note">We'll respond as soon as possible, usually within a few hours.</p>

@@ -373,6 +373,20 @@ const testimonials = [
   },
 ]
 
+// Homepage FAQ. Shown as an accordion and mirrored into FAQPage JSON-LD (injectFaqJsonLd) on the homepage only.
+// Plain text answers (no HTML) so the visible copy and the structured data stay identical.
+const siteFaqs = [
+  ['Do you offer same-day flower delivery?', 'Yes. In Lagos and Abuja, orders confirmed before 2pm are delivered the same day. In Port Harcourt, same-day delivery is arranged on WhatsApp. Orders after 2pm go into the next delivery window.'],
+  ['Which cities and areas do you deliver to?', 'We deliver across Lagos, Abuja and Port Harcourt. In Port Harcourt we cover PH town, Old GRA, Eastern Bypass, Trans Amadi, Woji and nearby areas; outskirts are confirmed before payment.'],
+  ['How much is delivery?', 'It depends on the area. Delivery is roughly ₦4,000 to ₦10,000 in Lagos, ₦3,500 to ₦10,000 in Abuja and ₦5,000 to ₦6,000 in Port Harcourt. The exact fee is shown at checkout before you pay.'],
+  ['How much do your bouquets cost?', 'Bouquets start from ₦45,000, and you can shop by budget, from under ₦100,000 to luxury arrangements over ₦600,000. Some prices differ slightly between cities.'],
+  ['Can I order from outside Nigeria?', 'Yes. You can order from anywhere and pay online by card, and we deliver to your recipient in Lagos, Abuja or Port Harcourt.'],
+  ['How can I pay?', 'Checkout is secure and accepts card, bank transfer and USSD.'],
+  ['Can I add a card message?', 'Yes. Add your message at checkout and we will include it with the bouquet.'],
+  ['Can you make a custom bouquet?', 'Yes. Tell us the occasion, colours, flowers and budget on our custom order page or on WhatsApp, and we will confirm availability before you pay.'],
+  ['What time do you deliver?', 'You choose the delivery date at checkout. Deliveries run until 7pm, and we confirm the delivery details with you before the bouquet goes out.'],
+]
+
 const reviewAggregate = {
   ratingValue: 4.9,
   reviewCount: 34,
@@ -1384,6 +1398,23 @@ function homePage() {
         </div>
       </section>
 
+      <section class="section container home-faq" id="faq">
+        <div class="section-heading section-heading-centered">
+          <p class="eyebrow">Questions</p>
+          <h2>Frequently asked questions</h2>
+          <p>Delivery, prices and ordering, answered.</p>
+        </div>
+        <div class="lily-faq home-faq-list">
+          ${siteFaqs.map(([q, a]) => `
+            <details class="lily-faq-item">
+              <summary>${q}</summary>
+              <p>${a}</p>
+            </details>
+          `).join('')}
+        </div>
+        <p class="home-faq-more">Still have a question? <a class="text-link" href="${whatsappUrl}" target="_blank" rel="noreferrer">WhatsApp us</a>.</p>
+      </section>
+
       ${instagramActive ? `<section class="section container ig-feed-section" id="ig-feed-section">
         <div class="section-heading section-heading-centered">
           <p class="eyebrow">Follow us on Instagram</p>
@@ -1400,7 +1431,7 @@ function homePage() {
         <div class="section-heading section-heading-centered">
           <p class="eyebrow">Follow Bloomfield</p>
           <h2>See our latest bouquets</h2>
-          <p>New arrangements, deliveries and behind-the-scenes, on TikTok and X.</p>
+          <p>New arrangements, deliveries and behind-the-scenes, on ${instagramFollow ? 'Instagram, TikTok and X' : 'TikTok and X'}.</p>
         </div>
         <div class="social-btn-group follow-section-links">
           ${socialFollowButtons()}
@@ -3002,6 +3033,7 @@ function renderApp() {
     const shouldRestoreShopPosition = route === 'shop' && Boolean(shopReturn.productId || shopReturn.scrollY)
 
     app.innerHTML = router(route)
+    injectFaqJsonLd(route === 'home')
     trackPageView(route)
 
     if (shouldRestoreShopPosition) {
@@ -3029,6 +3061,22 @@ function renderApp() {
     console.error('Render error:', err)
     if (app) app.innerHTML = '<div style="padding:3rem;text-align:center"><p>Something went wrong loading this page. <a href="/">Reload</a> or <a href="https://wa.me/2347011203325" target="_blank">contact us on WhatsApp</a>.</p></div>'
   }
+}
+
+// FAQPage structured data must match visible content, so it only exists while the homepage (with its FAQ) is shown.
+function injectFaqJsonLd(show) {
+  const existing = document.getElementById('faq-jsonld')
+  if (!show) { existing?.remove(); return }
+  if (existing) return
+  const script = document.createElement('script')
+  script.type = 'application/ld+json'
+  script.id = 'faq-jsonld'
+  script.textContent = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: siteFaqs.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  })
+  document.head.appendChild(script)
 }
 
 function injectProductJsonLd() {

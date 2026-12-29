@@ -5,7 +5,8 @@ import { products } from '../src/catalog.js'
 import { lookupDeliveryFee } from '../src/delivery-zones.js'
 
 const SITE_URL = 'https://bloomfieldflowers.ng'
-const INSTAGRAM_URL = 'https://www.instagram.com/bloomfieldflowers_/'
+const INSTAGRAM_URL = 'https://www.instagram.com/bff_florals/'
+const WHATSAPP_URL = 'https://wa.me/2347011203325'
 const BRAND_PRIMARY = '#8f4c73'
 const BRAND_PRIMARY_DARK = '#6e3556'
 const BRAND_SURFACE_SOFT = '#f7efee'
@@ -328,7 +329,8 @@ ${fulfilmentLines.join('\n')}
 WHAT HAPPENS NEXT
 ${nextStepsText}
 
-Questions about your order? Message us on Instagram: ${INSTAGRAM_URL}
+Questions about your order? WhatsApp us: ${WHATSAPP_URL} (+234 701 120 3325)
+Follow us on Instagram: ${INSTAGRAM_URL}
 
 — The Bloomfield Flowers Team
 `.trim()
@@ -375,7 +377,8 @@ Questions about your order? Message us on Instagram: ${INSTAGRAM_URL}
     </tr>
     <tr>
       <td style="background:${BRAND_SURFACE_SOFT};padding:20px 32px;text-align:center;font-size:12px;color:${BRAND_MUTED}">
-        Questions about your order? Message us on Instagram <a href="${INSTAGRAM_URL}" style="color:${BRAND_PRIMARY_DARK};font-weight:600;text-decoration:none">@bloomfieldflowers_</a><br>
+        Questions about your order? WhatsApp us on <a href="${WHATSAPP_URL}" style="color:${BRAND_PRIMARY_DARK};font-weight:600;text-decoration:none">+234 701 120 3325</a><br>
+        Follow us on Instagram <a href="${INSTAGRAM_URL}" style="color:${BRAND_PRIMARY_DARK};font-weight:600;text-decoration:none">@bff_florals</a><br>
         Bloomfield Flowers · Lagos, Abuja &amp; Port Harcourt, Nigeria
       </td>
     </tr>

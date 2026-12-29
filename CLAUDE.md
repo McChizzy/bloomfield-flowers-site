@@ -15,7 +15,7 @@ npm run build && npm run preview
 - **State:** `localStorage` — `bloomfield-cart` `[{id,qty}]`, `bloomfield-checkout-draft`.
 - **API:** Vercel serverless, no Express. Shared utils in `api/_lib/squad.js` (Squad calls, HMAC, order summary, cart re-validation). Mailer: `api/_lib/mailer.js` (`GMAIL_USER`, `GMAIL_APP_PASSWORD`). Supabase: `api/_lib/supabase.js` (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`) — optional, degrades gracefully.
 - **Payment:** initiate → Squad checkout URL → `/checkout-complete?transaction_ref=` → verify → webhook. Webhook (`api/squad-webhook.js`) sends two emails via `extractOrderDetails()`. Squad env auto-selects sandbox/live from `SQUAD_SECRET_KEY` prefix.
-- **SEO:** `injectProductJsonLd()` in `src/main.js` injects Product JSON-LD. Static landing pages in `public/`. Instagram handle: `@bloomfieldflowers_`.
+- **SEO:** `injectProductJsonLd()` in `src/main.js` injects Product JSON-LD. Static landing pages in `public/`. Instagram: new page `@bff_florals` (old `@bloomfieldflowers_` suspended; TikTok is still `@bloomfieldflowers_`). `instagramFollow` shows follow links; `instagramActive` (off) controls Instagram as an order channel.
 - **Supabase tables:** `orders`, `inquiries`, `discount_codes`, `settings`. Service role key bypasses RLS.
 - **Instagram feed:** `api/instagram-feed.js` — bootstraps on first call (exchanges `INSTAGRAM_TOKEN`, discovers page token + IG account ID via `INSTAGRAM_APP_ID`/`INSTAGRAM_APP_SECRET`, stores in `settings` table). Cached 5 min in memory.
 
